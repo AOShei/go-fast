@@ -8,7 +8,7 @@ require (
 	github.com/AOShei/go-fast-html v0.8.5
 	github.com/AOShei/go-fast-odf v0.4.6
 	github.com/AOShei/go-fast-ooxml v0.7.6
-	github.com/AOShei/go-fast-pdf v0.6.6
+	github.com/AOShei/go-fast-pdf v0.6.7
 	github.com/AOShei/go-fast-rtf v0.4.2
 )
 

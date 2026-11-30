@@ -4,7 +4,7 @@
 
 Pins go-fast-core v0.1.31 (after v0.1.17), go-fast-ooxml v0.7.6 (after
 v0.7.3), go-fast-msbin v0.2.10 (after v0.2.2), go-fast-xml v0.6.3 (after
-v0.5.3), go-fast-pdf v0.6.6 (after v0.6.2), go-fast-html v0.8.5 (after
+v0.5.3), go-fast-pdf v0.6.7 (after v0.6.2), go-fast-html v0.8.5 (after
 v0.7.3), go-fast-odf v0.4.6 (after v0.3.1), go-fast-rtf v0.4.2 (after
 v0.3.0) and go-fast-email v0.4.2 (after v0.4.0). No routing changes: no
 library reads a new format, extension or media type.
