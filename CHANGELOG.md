@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Requires Go 1.26** (was 1.25), the oldest Go release still supported, as every module of the series now does (go-fast-core's README, Series conventions: the minimum follows Go's supported releases). CI tests Go 1.26 and the latest stable release.
+
 ## v0.2.0 (2026-12-02)
 
 Pins go-fast-core v0.2.3 (schema 0.3; was v0.1.31), go-fast-pdf v0.7.0,
