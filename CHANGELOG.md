@@ -3,6 +3,32 @@
 ## Unreleased
 
 - **Requires Go 1.26** (was 1.25), the oldest Go release still supported, as every module of the series now does (go-fast-core's README, Series conventions: the minimum follows Go's supported releases). CI tests Go 1.26 and the latest stable release.
+- **Pins go-fast-core v0.2.4 (the libraries' pins are unchanged); the
+  command writes JSON with `Document.AppendJSON`** (core's README,
+  JSON) in place of a `json.Encoder`, with the same options (no HTML
+  escaping; indented by two spaces for one input that is not an
+  archive, one line per document otherwise, and in each file of `-dir`)
+  and the same newline after each document. The JSON is appended to one
+  buffer, held by the goroutine that writes documents in order, reused
+  from one document to the next and let go after a document that leaves
+  it larger than 64 MiB: between documents the command keeps at most
+  that much, as much as the largest JSON written so far below that. The
+  output is the same byte for byte: over the shared corpus (13,727
+  files, held-out files run and counted only) and a zip, a tar.gz and a
+  zip of archives made of its dev files, as JSON with one input and with
+  several, each with spans and without, and as Markdown with one input
+  and with several (`-j 2`), standard output, standard error (but for
+  the seconds of the last line) and the exit status are those of the
+  command before; and with `-dir`, as JSON and as Markdown, over a fifth
+  of the dev files and the three archives (2,066 inputs, 2,144 files
+  written), the same files with the same bytes. Measured with the
+  processor's instruction counter over the whole process (every
+  thread), `gofast -j 1 -quiet` over the corpus as JSON with
+  `GOMAXPROCS=1`, the code before, the code before with only core
+  v0.2.4, and this change in turns, best of 5: 218.83 to 148.71 billion
+  instructions (-32.0%): core v0.2.4 alone -0.6%, and `AppendJSON` a
+  further -31.6%. Peak resident memory, least of 5 runs: 619.9 to 436.7
+  MiB, where the runs of one build differ by up to 80 MiB.
 
 ## v0.2.0 (2026-12-02)
 
