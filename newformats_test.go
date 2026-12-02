@@ -48,6 +48,22 @@ func TestDetectNewFormats(t *testing.T) {
 	}
 }
 
+// TestDetectODFNames: the OpenDocument master templates and HTML
+// templates, and the flat XML media types, go to go-fast-odf (U-6).
+func TestDetectODFNames(t *testing.T) {
+	odf := Kind{LibODF, ""}
+	for _, n := range []string{"a.otm", "a.OTH"} {
+		if !KnownExtension(n) || Detect(n, "", nil, 0) != odf {
+			t.Errorf("%s: known %v, %+v", n, KnownExtension(n), Detect(n, "", nil, 0))
+		}
+	}
+	for _, m := range []string{"text-master-template", "text-web", "text-flat-xml", "spreadsheet-flat-xml", "presentation-flat-xml", "graphics-flat-xml"} {
+		if k := Detect("x", "application/vnd.oasis.opendocument."+m, nil, 0); k != odf {
+			t.Errorf("%s: %+v", m, k)
+		}
+	}
+}
+
 func TestExtractNewFormats(t *testing.T) {
 	for _, c := range []struct{ name, body, format, text string }{
 		{"a.mht", "From: <Saved by Blink>\r\nContent-Type: multipart/related; boundary=B\r\n\r\n--B\r\nContent-Type: text/html\r\n\r\n<p>the page</p>\r\n--B--\r\n", "mht", "the page"},
@@ -55,6 +71,10 @@ func TestExtractNewFormats(t *testing.T) {
 		{"a.vtt", "WEBVTT\n\n00:01.000 --> 00:02.000\nHello\n", "vtt", "Hello"},
 		{"a.ics", "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Meeting\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n", "ics", "Meeting"},
 		{"a.vcf", "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Jane Doe\r\nEND:VCARD\r\n", "vcf", "Jane Doe"},
+		// XHTML as XHTML: the self-closing title closes, and the body is text.
+		{"a.xhtml", `<html xmlns="http://www.w3.org/1999/xhtml"><head><title/></head><body><p>Body text.</p></body></html>`, "xhtml", "Body text."},
+		// An SVG with no XML declaration is markup, not text (U-2).
+		{"a.svg", `<svg xmlns="http://www.w3.org/2000/svg"><title/><text>Logo</text><g/><text>Bonjour</text></svg>`, "html", "Logo Bonjour"},
 	} {
 		doc, err := (&Extractor{}).Extract(context.Background(), bytes.NewReader([]byte(c.body)), int64(len(c.body)), &gofastcore.Options{Name: c.name})
 		if err != nil {

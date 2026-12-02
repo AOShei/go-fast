@@ -1,5 +1,41 @@
 # Changelog
 
+## v0.2.0 (2026-12-02)
+
+Pins go-fast-core v0.2.3 (schema 0.3; was v0.1.31), go-fast-pdf v0.7.0,
+go-fast-ooxml v0.8.0, go-fast-msbin v0.3.0, go-fast-odf v0.5.0,
+go-fast-rtf v0.5.0, go-fast-html v0.9.1, go-fast-email v0.5.0 and
+go-fast-xml v0.7.0. What each library changes is in its changelog; among
+them, go-fast-html cuts no JSON or YAML value by size any more (go-fast
+is not a text splitter: go-fast-core's README, Series conventions).
+
+- **Breaking: `Extractor.DataBlockBytes` and `-data-block-bytes` are
+  removed** (U-1). go-fast-html no longer packs JSON and YAML members
+  into blocks of a size; a value is cut along its structure only.
+- **XHTML is read as XHTML** (go-fast-html's format `xhtml`): a `.xhtml`
+  file, an `application/xhtml+xml` input, or input with no telling name
+  that begins with an XML declaration and has an `html` root
+  (go-fast-html v0.9.1's `Detect`). A self-closing tag such as
+  `<title/>` or `<script/>` closes its element; read as HTML it swallowed
+  the rest of the body (a `.xhtml` page with `<title/>` gave no text).
+- **An SVG with no XML declaration is read as markup** (U-2), by
+  go-fast-html v0.9.0, which takes `<svg` as markup: its text, not its
+  tags as plain text. A test now holds it.
+- **OpenDocument master templates (`.otm`) and HTML templates (`.oth`)**
+  are found in a directory, and the media types
+  `application/vnd.oasis.opendocument.text-master-template`, `-text-web`
+  and the four flat XML types (`-text-flat-xml`, `-spreadsheet-flat-xml`,
+  `-presentation-flat-xml`, `-graphics-flat-xml`) go to go-fast-odf by
+  their type (U-6); before, such inputs reached it by their bytes only.
+- **README:** objects embedded through OLE (an Office file or a PDF
+  wrapped in an OLE object) are no longer listed as not read: go-fast-ooxml,
+  go-fast-odf and go-fast-rtf unwrap them with go-fast-core's `oleobject`,
+  as go-fast-msbin does (U-4). The command's documentation lists every
+  format read (U-7).
+- The line on standard error naming a document's warnings of severity
+  error is go-fast-core's `Document.Remarks`, as in every go-fast
+  command; it is the same.
+
 ## v0.1.14
 
 Pins go-fast-core v0.1.31 (after v0.1.17), go-fast-ooxml v0.7.6 (after

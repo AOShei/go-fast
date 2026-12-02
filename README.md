@@ -2,7 +2,7 @@
 
 The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/AOShei/go-fast-core`).
 
-**Status: v0.1.14.** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Status: v0.2.0 (2026-12-02), on go-fast-core v0.2.3 (schema 0.3).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 go install github.com/AOShei/go-fast/cmd/gofast@latest
@@ -18,7 +18,7 @@ gofast -format markdown notes.docx       # one document as Markdown
 | PDF; XPS and OpenXPS (`.xps`, `.oxps`) | [go-fast-pdf](https://github.com/AOShei/go-fast-pdf) |
 | Word, Excel and PowerPoint 2007 and later (`.docx`, `.xlsx`, `.xlsb`, `.pptx` and their macro and template variants); Visio 2013 and later: drawings, templates and stencils, with and without macros (`.vsdx`, `.vsdm`, `.vstx`, `.vstm`, `.vssx`, `.vssm`; the binary `.vsd` and the XML `.vdx` of Visio 2003-2010 are not read as Visio); and Office documents saved as one XML file: Flat OPC, Word 2003's XML document and Excel 2003's XML spreadsheet | [go-fast-ooxml](https://github.com/AOShei/go-fast-ooxml) |
 | Word, Excel and PowerPoint 97-2003 (`.doc`, `.xls`, `.ppt` and their templates and shows) | [go-fast-msbin](https://github.com/AOShei/go-fast-msbin) |
-| OpenDocument text, spreadsheets, presentations and drawings (`.odg`), and their flat XML forms | [go-fast-odf](https://github.com/AOShei/go-fast-odf) |
+| OpenDocument text, spreadsheets, presentations and drawings (`.odg`), their templates, master documents (`.odm`, `.otm`) and HTML templates (`.oth`), and their flat XML forms | [go-fast-odf](https://github.com/AOShei/go-fast-odf) |
 | RTF | [go-fast-rtf](https://github.com/AOShei/go-fast-rtf) |
 | Email: `.eml`, `.mbox`, Outlook `.msg`, TNEF (`winmail.dat`); calendars (`.ics`, `.ifb`, `.vcs`) and contact lists (`.vcf`, `.vcard`) | [go-fast-email](https://github.com/AOShei/go-fast-email) |
 | HTML, Markdown (also Cursor rules `.mdc`, Quarto `.qmd`, R Markdown `.Rmd`; front matter to the metadata), plain text, EPUB, CSV, TSV, Jupyter notebooks, JSON and YAML (`.json`, `.jsonc`, `.jsonl`, `.ndjson`, `.jsonlines`, `.geojson`, `.yaml`, `.yml`; cut along their structure, records as tables; by name, never by content), web pages saved as one file (`.mht`, `.mhtml`), subtitles (`.srt`, `.vtt`, `.webvtt`) | [go-fast-html](https://github.com/AOShei/go-fast-html) |
@@ -26,7 +26,7 @@ gofast -format markdown notes.docx       # one document as Markdown
 | zip, tar, gzip (`.tar.gz`, `.tgz`, `.gz`) | this module |
 
 **How the format is decided** (`Detect`):
-1. A declared media type, for an embedded document (an attachment's `Content-Type`). The types mail programs give files they don't know better (`application/octet-stream`, `application/zip`, `text/plain`) yield to a known extension: a `.docx` sent as `application/zip` is still Word. A file declared `text/plain` with no such extension is text. `application/xml`, `text/xml` and any other `+xml` type are XML, but for `application/xhtml+xml` and `image/svg+xml`, which go-fast-html reads.
+1. A declared media type, for an embedded document (an attachment's `Content-Type`). The types mail programs give files they don't know better (`application/octet-stream`, `application/zip`, `text/plain`) yield to a known extension: a `.docx` sent as `application/zip` is still Word. A file declared `text/plain` with no such extension is text. `application/xml`, `text/xml` and any other `+xml` type are XML, but for `application/xhtml+xml` and `image/svg+xml`, which go-fast-html reads (XHTML, and `.xhtml` files, as XHTML: a self-closing tag such as `<title/>` closes its element).
 2. The extension of the name.
 3. The bytes:
    - `%PDF-1.` or `%PDF-2.` in the first 1 KiB is PDF.
@@ -114,7 +114,6 @@ gofast [flags] file-or-directory...
 | `-password` | for encrypted files |
 | `-charset LABEL` | the character set (`shift_jis`, `gbk`, `windows-1250`, ...) of text that declares none and whose set is not certain from its bytes; without it such a text file is not read, and text in a message has U+FFFD |
 | `-xml-profile FILE` | a go-fast-xml profile file (see its `PROFILE_FORMAT.md`), tried before the built-in profiles and chosen, as they are, by the root element, so it is safe in a batch of any formats; may be given more than once (`Extractor.XMLProfiles`) |
-| `-data-block-bytes N` | the size go-fast-html cuts JSON and YAML to: a value up to N bytes is one block, a longer one is split into its members, packed into blocks of about N bytes (0: go-fast-html's default, 1,024; `Extractor.DataBlockBytes`) |
 | `-xml-attributes=false` | in XML no profile fits, leave out the note go-fast-xml makes of each attribute, for data-style XML (`Extractor.XMLAttributes`) |
 | `-max-input-bytes`, `-max-decoded-bytes`, `-max-text-bytes`, `-max-depth` | core's limits (`gofastcore.Limits`), for every document; `-max-input-bytes` also bounds standard input and pipes |
 | `-max-member-bytes`, `-max-archive-bytes`, `-max-memory-bytes` | the archive bounds above |
@@ -138,7 +137,6 @@ The go-fast libraries never import each other; this module imports them all. It 
 
 ## Not read yet
 
-- Objects embedded through OLE: an Office 2007 file wrapped in an OLE object (as RTF and older Office files embed one), and a PDF wrapped in one. They are listed as unsupported.
 - Images, audio and video. The series reads no text from pixels or sound.
 - zip members compressed with methods other than stored and deflated, and encrypted zip members.
 

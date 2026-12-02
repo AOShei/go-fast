@@ -15,7 +15,7 @@ import (
 // TestDetectXML: XML goes to go-fast-xml by its name, its media type or
 // its bytes; XHTML, SVG and OpenDocument flat files stay where they were.
 func TestDetectXML(t *testing.T) {
-	xml, html, odf := Kind{LibXML, ""}, Kind{LibHTML, "html"}, Kind{LibODF, ""}
+	xml, html, xhtml, odf := Kind{LibXML, ""}, Kind{LibHTML, "html"}, Kind{LibHTML, "xhtml"}, Kind{LibODF, ""}
 	utf16le := func(s string) []byte {
 		b := []byte{0xFF, 0xFE}
 		for _, c := range []byte(s) {
@@ -45,8 +45,8 @@ func TestDetectXML(t *testing.T) {
 		{"x", "text/xml; charset=iso-8859-1", nil, xml},
 		{"x", "application/atom+xml", nil, xml},
 		{"x", "application/rss+xml", nil, xml},
-		{"page.xhtml", "", nil, html},
-		{"x", "application/xhtml+xml", []byte(`<?xml version="1.0"?><root/>`), html},
+		{"page.xhtml", "", nil, xhtml},
+		{"x", "application/xhtml+xml", []byte(`<?xml version="1.0"?><root/>`), xhtml},
 		{"x", "image/svg+xml", []byte(`<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>`), html},
 		{"noext", "", []byte(`<?xml version="1.0" encoding="UTF-8"?><akomaNtoso/>`), xml},
 		{"noext", "", []byte("\xEF\xBB\xBF\n <?xml version='1.0'?>\n<!-- c --><!DOCTYPE doc [<!ENTITY a \"]>\">]><doc>x</doc>"), xml},
@@ -59,7 +59,7 @@ func TestDetectXML(t *testing.T) {
 		{"noext", "", []byte(`<!doctype html>`), html},
 		{"noext", "", []byte(`<appendix id="a"><title>No mark of XML</title></appendix>`), html}, // nothing says it is XML
 		// XHTML, SVG and HTML stay with go-fast-html.
-		{"noext", "", []byte(`<?xml version="1.0"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "x"><html xmlns="http://www.w3.org/1999/xhtml"><p>x</p></html>`), html},
+		{"noext", "", []byte(`<?xml version="1.0"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "x"><html xmlns="http://www.w3.org/1999/xhtml"><p>x</p></html>`), xhtml}, // declared XML: go-fast-html's Detect says xhtml
 		{"noext", "", []byte(`<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"><text>x</text></svg>`), html},
 		{"noext", "", []byte(`<div xmlns="http://www.w3.org/1999/xhtml"><p>x</p></div>`), html},
 		{"noext", "", []byte(`<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><p>x`), html},
