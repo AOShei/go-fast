@@ -32,7 +32,6 @@ package main
 import (
 	"bufio"
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -569,10 +568,15 @@ type writer struct {
 	paths     map[string]bool // files written under -dir
 	closed    bool
 	err       error
+	jsonOpts  *gofastcore.JSONOptions // indented for one input, else one line per document
+	buf       []byte                  // the JSON of a document; see jsonBufferLimit
 }
 
 func newWriter(c *config, stdout, stderr io.Writer, single bool) *writer {
 	w := &writer{c: c, stderr: stderr, single: single, paths: map[string]bool{}}
+	if single {
+		w.jsonOpts = &gofastcore.JSONOptions{Indent: "  "}
+	}
 	switch {
 	case c.dir != "":
 	case c.output != "":
@@ -634,12 +638,16 @@ func (w *writer) write(r result) {
 func (w *writer) render(out io.Writer, r result, between bool) error {
 	switch w.c.format {
 	case "json":
-		enc := json.NewEncoder(out)
-		enc.SetEscapeHTML(false)
-		if w.single {
-			enc.SetIndent("", "  ")
+		var err error
+		w.buf, err = r.doc.AppendJSON(w.buf[:0], w.jsonOpts)
+		if err == nil {
+			w.buf = append(w.buf, '\n')
+			_, err = out.Write(w.buf)
 		}
-		return enc.Encode(r.doc)
+		if cap(w.buf) > jsonBufferLimit {
+			w.buf = nil
+		}
+		return err
 	case "markdown":
 		if between && !w.single {
 			if w.written > 0 {
@@ -666,6 +674,13 @@ func (w *writer) render(out io.Writer, r result, between bool) error {
 		return err
 	}
 }
+
+// jsonBufferLimit is the largest JSON buffer kept from one document to
+// the next. Each goroutine that writes JSON appends a document's JSON to a
+// buffer of its own, reused for every document it writes; a buffer larger
+// than this after a document is dropped, so that one huge document does
+// not hold its memory for the rest of the run.
+const jsonBufferLimit = 64 << 20 // 64 MiB
 
 var extensions = map[string]string{"json": ".json", "markdown": ".md", "text": ".txt"}
 
