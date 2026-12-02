@@ -1,10 +1,24 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 (2026-12-02)
+
+Pins go-fast-core v0.2.5, go-fast-pdf v0.8.0, go-fast-ooxml v0.9.0,
+go-fast-msbin v0.4.0, go-fast-odf v0.6.0, go-fast-rtf v0.6.0,
+go-fast-html v0.10.0, go-fast-email v0.6.0 and go-fast-xml v0.8.0: the
+post-release performance round of every library, with the same output.
+What each library changes is in its changelog. Over the shared corpus
+(13,727 files, held-out files run and counted only), as JSON and as
+Markdown, one file to a run, this release and v0.2.0 write the same
+standard output, the same exit status and the same standard error but
+for the seconds of the last line, in all 54,908 runs. `gofast -j 1
+-quiet` over the whole corpus as JSON with `GOMAXPROCS=1`, every
+instruction of the process, best of 3: 213.7 billion instructions with
+v0.2.0, 147.7 billion with this release (-30.9%), most of it the JSON
+writing below; peak resident memory, least of 3 runs, 569 to 507 MiB,
+where the runs of one build differ by up to 50 MiB.
 
 - **Requires Go 1.26** (was 1.25), the oldest Go release still supported, as every module of the series now does (go-fast-core's README, Series conventions: the minimum follows Go's supported releases). CI tests Go 1.26 and the latest stable release.
-- **Pins go-fast-core v0.2.4 (the libraries' pins are unchanged); the
-  command writes JSON with `Document.AppendJSON`** (core's README,
+- **The command writes JSON with `Document.AppendJSON`** (core's README,
   JSON) in place of a `json.Encoder`, with the same options (no HTML
   escaping; indented by two spaces for one input that is not an
   archive, one line per document otherwise, and in each file of `-dir`)
