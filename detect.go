@@ -51,7 +51,7 @@ var byExtension = map[string]Kind{
 	".vsdx": {LibOOXML, ""}, ".vsdm": {LibOOXML, ""}, ".vstx": {LibOOXML, ""}, ".vstm": {LibOOXML, ""},
 	".vssx": {LibOOXML, ""}, ".vssm": {LibOOXML, ""},
 
-	".odt": {LibODF, ""}, ".ott": {LibODF, ""}, ".odm": {LibODF, ""}, ".ods": {LibODF, ""}, ".ots": {LibODF, ""},
+	".odt": {LibODF, ""}, ".ott": {LibODF, ""}, ".odm": {LibODF, ""}, ".otm": {LibODF, ""}, ".oth": {LibODF, ""}, ".ods": {LibODF, ""}, ".ots": {LibODF, ""},
 	".odp": {LibODF, ""}, ".otp": {LibODF, ""}, ".odg": {LibODF, ""}, ".otg": {LibODF, ""},
 	".fodt": {LibODF, ""}, ".fods": {LibODF, ""}, ".fodp": {LibODF, ""}, ".fodg": {LibODF, ""},
 
@@ -60,7 +60,7 @@ var byExtension = map[string]Kind{
 	".eml": {LibEmail, ""}, ".mbox": {LibEmail, ""}, ".mbx": {LibEmail, ""}, ".msg": {LibEmail, ""},
 	".ics": {LibEmail, ""}, ".ifb": {LibEmail, ""}, ".vcs": {LibEmail, ""}, ".vcf": {LibEmail, ""}, ".vcard": {LibEmail, ""},
 
-	".html": {LibHTML, "html"}, ".htm": {LibHTML, "html"}, ".xhtml": {LibHTML, "html"}, ".shtml": {LibHTML, "html"},
+	".html": {LibHTML, "html"}, ".htm": {LibHTML, "html"}, ".xhtml": {LibHTML, "xhtml"}, ".shtml": {LibHTML, "html"},
 	".md": {LibHTML, "md"}, ".markdown": {LibHTML, "md"}, ".mdown": {LibHTML, "md"}, ".mkd": {LibHTML, "md"},
 	".mkdn": {LibHTML, "md"}, ".mdwn": {LibHTML, "md"}, ".mdc": {LibHTML, "md"}, ".qmd": {LibHTML, "md"}, ".rmd": {LibHTML, "md"},
 	".txt": {LibHTML, "txt"}, ".text": {LibHTML, "txt"},
@@ -111,12 +111,18 @@ var byMIME = map[string]Kind{
 	"application/vnd.oasis.opendocument.text":                  {LibODF, ""},
 	"application/vnd.oasis.opendocument.text-template":         {LibODF, ""},
 	"application/vnd.oasis.opendocument.text-master":           {LibODF, ""},
+	"application/vnd.oasis.opendocument.text-master-template":  {LibODF, ""},
+	"application/vnd.oasis.opendocument.text-web":              {LibODF, ""},
 	"application/vnd.oasis.opendocument.spreadsheet":           {LibODF, ""},
 	"application/vnd.oasis.opendocument.spreadsheet-template":  {LibODF, ""},
 	"application/vnd.oasis.opendocument.presentation":          {LibODF, ""},
 	"application/vnd.oasis.opendocument.presentation-template": {LibODF, ""},
 	"application/vnd.oasis.opendocument.graphics":              {LibODF, ""},
 	"application/vnd.oasis.opendocument.graphics-template":     {LibODF, ""},
+	"application/vnd.oasis.opendocument.text-flat-xml":         {LibODF, ""},
+	"application/vnd.oasis.opendocument.spreadsheet-flat-xml":  {LibODF, ""},
+	"application/vnd.oasis.opendocument.presentation-flat-xml": {LibODF, ""},
+	"application/vnd.oasis.opendocument.graphics-flat-xml":     {LibODF, ""},
 
 	"application/rtf": {LibRTF, ""}, "text/rtf": {LibRTF, ""},
 
@@ -125,7 +131,7 @@ var byMIME = map[string]Kind{
 	"text/calendar": {LibEmail, ""}, "application/ics": {LibEmail, ""}, "text/x-vcalendar": {LibEmail, ""},
 	"text/vcard": {LibEmail, ""}, "text/x-vcard": {LibEmail, ""}, "text/directory": {LibEmail, ""},
 
-	"text/html": {LibHTML, "html"}, "application/xhtml+xml": {LibHTML, "html"},
+	"text/html": {LibHTML, "html"}, "application/xhtml+xml": {LibHTML, "xhtml"},
 	"text/markdown": {LibHTML, "md"}, "text/plain": {LibHTML, "txt"},
 	"text/csv": {LibHTML, "csv"}, "text/tab-separated-values": {LibHTML, "tsv"},
 	"application/x-ipynb+json": {LibHTML, "ipynb"}, "application/epub+zip": {LibHTML, "epub"},

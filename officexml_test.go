@@ -65,7 +65,7 @@ func utf16(s string, bigEndian, bom bool) []byte {
 // in the encodings Office writes, after a document type declaration that
 // declares nothing; other XML stays with go-fast-xml.
 func TestDetectOfficeXML(t *testing.T) {
-	ooxml, xml, html := Kind{LibOOXML, ""}, Kind{LibXML, ""}, Kind{LibHTML, "html"}
+	ooxml, xml := Kind{LibOOXML, ""}, Kind{LibXML, ""}
 	workbook := func(decl, before string) []byte {
 		return []byte(decl + before + `<Workbook xmlns="` + nsSpreadsheetML + `"><Worksheet/></Workbook>`)
 	}
@@ -106,7 +106,7 @@ func TestDetectOfficeXML(t *testing.T) {
 		{"other local name", "x.xml", "", []byte(`<?xml version="1.0"?><w:document xmlns:w="` + nsWordML + `"/>`), xml},
 		{"a feed", "x", "application/rss+xml", []byte(`<?xml version="1.0"?><rss version="2.0"/>`), xml},
 		{"no mark of XML", "noext", "", []byte(`<Workbook><Worksheet/></Workbook>`), Kind{LibHTML, "txt"}},
-		{"XHTML type", "x", "application/xhtml+xml", []byte(spreadsheetML), html},
+		{"XHTML type", "x", "application/xhtml+xml", []byte(spreadsheetML), Kind{LibHTML, "xhtml"}},
 		{"a .docx name", "x.docx", "", []byte(flatOPC), ooxml},
 	} {
 		got := Detect(c.name, c.mime, bytes.NewReader(c.body), int64(len(c.body)))

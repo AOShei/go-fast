@@ -1,7 +1,9 @@
 // Command gofast extracts documents of every format the go-fast libraries
-// read (PDF; Word, Excel, PowerPoint and Visio; OpenDocument; RTF; email; HTML,
-// Markdown, text, EPUB, CSV, TSV and Jupyter notebooks) into their shared
-// document model and prints them as JSON, Markdown or plain text. It opens
+// read (PDF, XPS and OpenXPS; Word, Excel, PowerPoint and Visio, 2007 and
+// later and 97-2003; OpenDocument; RTF; email, calendars and contact
+// lists; HTML, XHTML, Markdown, text, EPUB, CSV, TSV, Jupyter notebooks,
+// JSON, YAML, saved web pages (MHTML) and subtitles; XML of any schema)
+// into their shared document model and prints them as JSON, Markdown or plain text. It opens
 // zip, tar and gzip archives, and reads many files in parallel.
 //
 //	gofast [flags] file-or-directory...
@@ -99,7 +101,6 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		maxArchive  = flags.Int64("max-archive-bytes", 0, "bytes decompressed from one archive and the archives in it (0: the default, 64 GiB; -1: no limit)")
 		maxMemory   = flags.Int64("max-memory-bytes", 0, "bytes of decompressed archive members held at once by all the workers together (0: the default, 4 GiB); one member larger than it is still read, alone")
 		xmlAttrs    = flags.Bool("xml-attributes", true, "in XML read generically (no profile fits), make each attribute a note; -xml-attributes=false leaves them out, for data-style XML")
-		dataBlock   = flags.Int("data-block-bytes", 0, "the size JSON and YAML are cut to: a value up to this many bytes is one block, a longer one is split into members packed into blocks of about this size (0: the default, 1024)")
 		quiet       = flags.Bool("quiet", false, "say nothing about files that were read; failures are still reported")
 		showVersion = flags.Bool("version", false, "print the version and exit")
 	)
@@ -138,13 +139,9 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	if *jobs < 1 {
 		return fail("-j wants at least 1")
 	}
-	if *dataBlock < 0 {
-		return fail("-data-block-bytes wants a size in bytes, or 0 for the default, not %d", *dataBlock)
-	}
 	c := &config{format: *format, output: *output, dir: *dir, jobs: *jobs, quiet: *quiet, maxDepth: *maxDepth,
 		maxMemory: *maxMemory, maxInput: *maxInput,
-		extractor: &gofast.Extractor{MaxMemberBytes: *maxMember, MaxArchiveBytes: *maxArchive, Charset: *charset,
-			DataBlockBytes: *dataBlock}}
+		extractor: &gofast.Extractor{MaxMemberBytes: *maxMember, MaxArchiveBytes: *maxArchive, Charset: *charset}}
 	if c.maxMemory == 0 {
 		c.maxMemory = 4 << 30
 	}
@@ -615,7 +612,7 @@ func (w *writer) write(r result) {
 	}
 	w.documents++
 	if !w.c.quiet {
-		if note := remarks(r.doc); note != "" {
+		if note := r.doc.Remarks(); note != "" {
 			fmt.Fprintf(w.stderr, "%s: %s\n", r.display, note)
 		}
 	}
@@ -789,32 +786,6 @@ func (w *writer) close() error {
 		}
 	}
 	return w.err
-}
-
-// remarks sums up what a document's warnings say that a person running
-// the command would want to know without reading the JSON: anything of
-// severity error.
-func remarks(doc *gofastcore.Document) string {
-	counts := map[string]int{}
-	for _, w := range doc.AllWarnings() {
-		if w.Severity == gofastcore.SeverityError {
-			counts[w.Code]++
-		}
-	}
-	if len(counts) == 0 {
-		return ""
-	}
-	codes := make([]string, 0, len(counts))
-	for code := range counts {
-		codes = append(codes, code)
-	}
-	sort.Strings(codes)
-	for i, code := range codes {
-		if n := counts[code]; n > 1 {
-			codes[i] = fmt.Sprintf("%s (%d)", code, n)
-		}
-	}
-	return "warnings: " + strings.Join(codes, ", ")
 }
 
 // bytesAt reads from a byte slice.
