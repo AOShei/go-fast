@@ -12,6 +12,8 @@ The libraries' changelogs have the figures.
 - **EPUB traceability** (html v0.12.0): each chapter has its member path (`Part.Path`); a link inside the book names the member and id it points to; endnotes gathered in a chapter of their own take their mark from their first reference; with `-spans`, ids inside paragraphs are span anchors, so that a reference and its note link to each other both ways. **Changes output** of EPUBs.
 - **A document held whole in a flat ODF file is extracted** (odf v0.8.0) and listed with the embedded documents, where it was counted as unread.
 - **Word 95 files with extended characters are read in full** (msbin v0.5.2), where they gave half their text.
+- **An Outlook item whose details are not read says so** (email v0.7.2): a calendar item, task, contact or contact list in a `.msg` or `winmail.dat` gives `input.unread_content`.
+- Over the shared corpus (13,727 files; held-out run and counted only), one file per run, JSON and Markdown, against v0.4.2: same exit status in every run, and no other change than these. JSON differs for 88 dev `.eml`/`.mbox` files (their places in the file), 15 dev EPUBs, 2 dev `.msg` files with an attached message (its places) and 2 with an Outlook contact or task (the warning); Markdown only for the 2 dev EPUBs with endnotes in a chapter of their own (their marks). Held-out: 23 mail, 10 EPUB (3 in Markdown), 1 `.msg`.
 
 ## v0.4.2 (2026-12-03)
 
