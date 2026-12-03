@@ -106,6 +106,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	var xmlProfiles fileList
 	flags.Var(&xmlProfiles, "xml-profile", "a go-fast-xml profile file (JSON, see go-fast-xml's PROFILE_FORMAT.md), tried before the built-in profiles and chosen, as they are, by the root element; may be given more than once")
 	renderFlags := gofastcore.AddRenderFlags(flags)
+	keys := gofastcore.AddKeyFlag(flags)
 	flags.Usage = func() {
 		fmt.Fprintln(stderr, "usage: gofast [flags] file-or-directory...")
 		fmt.Fprintln(stderr, "Extracts files of every go-fast format, and the files in zip, tar and gzip archives. A directory stands for the files in it and below it.")
@@ -164,7 +165,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	default:
 		return fail("unknown value %q for -images: none, meta or data", *images)
 	}
-	c.opts.Spans, c.opts.Cells, c.opts.Password = *spans, *cells, *password
+	c.opts.Spans, c.opts.Cells, c.opts.Password, c.opts.Keys = *spans, *cells, *password, keys.Keys()
 	c.opts.Limits = gofastcore.Limits{MaxInputBytes: *maxInput, MaxDecodedBytes: *maxDecoded, MaxTextBytes: *maxText,
 		MaxDepth: *maxDepth}
 	c.opts.Child = c.extractor.Child

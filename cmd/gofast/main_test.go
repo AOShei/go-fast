@@ -362,3 +362,34 @@ func TestXMLFlags(t *testing.T) {
 		t.Errorf("a missing profile: %d %s", status, errs)
 	}
 }
+
+// -key opens a file encrypted for a certificate, as each library's
+// command does: here a PDF with the public-key security handler, from
+// go-fast-pdf's test files (its testdata/fetch.sh pubsec).
+func TestKeyFlag(t *testing.T) {
+	dir := os.Getenv("GOFASTPDF_CACHE")
+	if dir == "" {
+		base, err := os.UserCacheDir()
+		if err != nil {
+			t.Skip("no cache directory")
+		}
+		dir = filepath.Join(base, "gofastpdf-corpus")
+	}
+	dir = filepath.Join(dir, ".pubsec")
+	file, key := filepath.Join(dir, "AESkeylength128.pdf"), filepath.Join(dir, "PDFBOX-4421.pem")
+	if _, err := os.Stat(file); err != nil {
+		t.Skipf("no files encrypted for a certificate in %s; run go-fast-pdf's testdata/fetch.sh pubsec", dir)
+	}
+	out, errs, status := runCmd(t, "", "-key", key, "-format", "text", file)
+	if status != 0 || !strings.Contains(out, "Key length: 128") {
+		t.Errorf("with its key: status %d, %q, %s", status, out, errs)
+	}
+	if out, _, _ := runCmd(t, "", "-format", "text", file); strings.Contains(out, "Key length") {
+		t.Errorf("read without its key: %q", out)
+	}
+	notKey := filepath.Join(t.TempDir(), "not-a-key.pem")
+	os.WriteFile(notKey, []byte("SECRET"), 0o600)
+	if _, errs, status := runCmd(t, "", "-key", notKey, file); status == 0 || !strings.Contains(errs, "not-a-key.pem") || strings.Contains(errs, "SECRET") {
+		t.Errorf("a file with no key: status %d, %s", status, errs)
+	}
+}
