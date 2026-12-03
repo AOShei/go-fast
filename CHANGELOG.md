@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.4.0 (2026-12-03)
+
+Pins go-fast-core v0.3.0 (schema 0.4), go-fast-pdf v0.9.0, go-fast-ooxml
+v0.10.0, go-fast-msbin v0.5.0, go-fast-odf v0.7.0, go-fast-rtf v0.7.0,
+go-fast-html v0.11.0, go-fast-email v0.7.0 and go-fast-xml v0.9.0.
+
+- **Breaking, in the JSON: a code block's language is `"language"` on the block, where it was `attrs.language`** (core's `Block.Language`, schema 0.4), from every library that gives one: HTML, Markdown, notebooks, front matter, JSON and YAML, subtitles, and the scripts and macros stored in PDF, Office, OpenDocument and XML files. A block with no other attribute has no `attrs`. `schema_version` is `"0.4"`. The Markdown is unchanged.
+- **RTF is read faster:** go-fast-rtf's lexer fills one token in place and decodes pictures' hexadecimal data with a table (its changelog has the figures). HTML's structured data (JSON and YAML) is faster too, as its blocks no longer build an `attrs` map.
+- Over the shared corpus (13,727 files, held-out files run and counted only), one file to a run, as JSON and as Markdown, this release and v0.3.0 write the same Markdown, exit status and standard error for every file, and the same JSON for every file once v0.3.0's `attrs.language` is read as `language` and its `schema_version` as `"0.4"`: 9,909 code blocks carry a language.
+
 ## v0.3.0 (2026-12-02)
 
 Pins go-fast-core v0.2.5, go-fast-pdf v0.8.0, go-fast-ooxml v0.9.0,
