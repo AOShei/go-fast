@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.4.2 (2026-12-03)
+
+Pins go-fast-pdf v0.9.4; the other modules are as in v0.4.1 (go-fast-core
+v0.3.1, go-fast-ooxml v0.10.1, go-fast-msbin v0.5.1, go-fast-odf v0.7.1,
+go-fast-rtf v0.7.1, go-fast-html v0.11.1, go-fast-email v0.7.1,
+go-fast-xml v0.9.1). What changes is go-fast-pdf's; its changelog has
+the figures.
+
+- **Scanned PDFs have their structure found** (pdf v0.9.2): the text an OCR layer draws with no ink gets headings, tables, lists, footnotes and running headers and footers, and keeps its `no_ink` reason.
+- **No empty tables, rows or columns** (pdf v0.9.2): glyphs that hold only white space are in no cell of a table found by alignment.
+- **A tagged PDF's paragraphs end paragraphs where a sentence ends** (pdf v0.9.3): the structure tree's P parts the layout's paragraphs only where the line before ends a sentence.
+- **Running headers and footers that a PDF declares are taken as declared** (pdf v0.9.4): Pagination artifacts in the top or bottom tenth of a page are headers and footers with origin native, a single page read by itself too.
+- Over the shared corpus (13,727 files, held-out files run and counted only), one file to a run, as JSON and as Markdown, this release and v0.4.1 write the same standard output, exit status and standard error for every file but two: the XPS specification (dev), whose tables are found as pdf v0.9.2 records, and one held-out file.
+
 ## v0.4.1 (2026-12-03)
 
 Pins go-fast-core v0.3.1, go-fast-pdf v0.9.1, go-fast-ooxml v0.10.1,
