@@ -2,7 +2,7 @@
 
 The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/AOShei/go-fast-core`).
 
-**Status: v0.4.2 (2026-12-03), on go-fast-core v0.3.1 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Status: v0.5.0 (2026-12-03), on go-fast-core v0.3.4 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 go install github.com/AOShei/go-fast/cmd/gofast@latest
@@ -112,6 +112,7 @@ gofast [flags] file-or-directory...
 | `-spans` | inline styling, links, and declared display of ranges of text |
 | `-cells` | the cells of spreadsheets with their types and formulas |
 | `-password` | for encrypted files |
+| `-key FILE` | a private key (RSA; PEM or DER, PKCS #1 or #8) for a file encrypted for a certificate (an Office file, a PDF with the public-key security handler) and for encrypted files embedded in it; may be given more than once (`Options.Keys`, read by go-fast-core's `AddKeyFlag`, as in every go-fast command) |
 | `-charset LABEL` | the character set (`shift_jis`, `gbk`, `windows-1250`, ...) of text that declares none and whose set is not certain from its bytes; without it such a text file is not read, and text in a message has U+FFFD |
 | `-xml-profile FILE` | a go-fast-xml profile file (see its `PROFILE_FORMAT.md`), tried before the built-in profiles and chosen, as they are, by the root element, so it is safe in a batch of any formats; may be given more than once (`Extractor.XMLProfiles`) |
 | `-xml-attributes=false` | in XML no profile fits, leave out the note go-fast-xml makes of each attribute, for data-style XML (`Extractor.XMLAttributes`) |
