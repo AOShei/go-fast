@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.1 (2026-12-03)
+
+Pins go-fast-core v0.3.1, go-fast-pdf v0.9.1, go-fast-ooxml v0.10.1,
+go-fast-msbin v0.5.1, go-fast-odf v0.7.1, go-fast-rtf v0.7.1,
+go-fast-html v0.11.1, go-fast-email v0.7.1 and go-fast-xml v0.9.1.
+The output is unchanged.
+
+- **An embedded PDF is read in place, without a second copy.** A file that a library decodes or reads into a buffer of its own (an email's base64 or quoted-printable attachment, an Outlook message's attached file, an Office or OpenDocument file's embedded object, an EPUB member, an MHTML part, an XML invoice's attached PDF) is handed over with core's `OwnedBytes`, and go-fast-pdf reads it where it is. Over 1,089 emails each carrying one PDF of go-fast-pdf's tuning set as a base64 attachment, 15.0% fewer bytes are allocated (16.2% over the 561 held-out PDFs, run and counted only), time within 1%.
+- **XML read with a profile keeps less memory:** go-fast-xml gives a document a profile reads a smaller first room for its blocks (one block per 256 bytes of input, was 128). Over the corpus's XML read with profiles, the documents keep 6.9% less memory; time within noise.
+- Over the shared corpus (13,727 files, held-out files run and counted only), the 1,650 emails above and the Office files with an embedded PDF, one file to a run, as JSON and as Markdown, this release and v0.4.0 write the same standard output, exit status and standard error for every file.
+
 ## v0.4.0 (2026-12-03)
 
 Pins go-fast-core v0.3.0 (schema 0.4), go-fast-pdf v0.9.0, go-fast-ooxml
