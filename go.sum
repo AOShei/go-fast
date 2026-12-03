@@ -10,8 +10,8 @@ github.com/AOShei/go-fast-odf v0.7.1 h1:ielv4yceGGPbcPRu4lpe9SNTL9H7VcVRPus5VTXu
 github.com/AOShei/go-fast-odf v0.7.1/go.mod h1:4Z3qlmPewmEZaOAqiov/hGNRy+zNwcxzzP7YSwa257w=
 github.com/AOShei/go-fast-ooxml v0.10.1 h1:eg2adj1b5R/EtT4dbvZfZ9IxSq08KZj/CdU1M5gA4uk=
 github.com/AOShei/go-fast-ooxml v0.10.1/go.mod h1:BzT7FH5rU/waYrZ+rJUpY01fr09LFwyRSAe+IUvv7GA=
-github.com/AOShei/go-fast-pdf v0.9.1 h1:4wDofMsgwevQ3f31dougF6FuuyNQUaaHpF1JOHkCy/0=
-github.com/AOShei/go-fast-pdf v0.9.1/go.mod h1:waTnDUrGfmBUWxjy2UU8ZRdgcwkKtE2AKDuurE2XipY=
+github.com/AOShei/go-fast-pdf v0.9.4 h1:PY6AAG6PFl2lSX543dNYkNLlHL95FYdmh84BBnDRsi4=
+github.com/AOShei/go-fast-pdf v0.9.4/go.mod h1:waTnDUrGfmBUWxjy2UU8ZRdgcwkKtE2AKDuurE2XipY=
 github.com/AOShei/go-fast-rtf v0.7.1 h1:eHV8tePAWiVI3z8Hj9oAfb/TZ1woOmQSlIDwMQfNf40=
 github.com/AOShei/go-fast-rtf v0.7.1/go.mod h1:9Ys+TMkdaz4mfXBKQGQh6QiKc5xgsV61A3jwXL6oHS4=
 github.com/AOShei/go-fast-xml v0.9.1 h1:IIoLDIRgqJBdU9DMLS4IMh7sNtffFx4yXD/tEYoB3M0=
