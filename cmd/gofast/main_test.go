@@ -393,3 +393,47 @@ func TestKeyFlag(t *testing.T) {
 		t.Errorf("a file with no key: status %d, %s", status, errs)
 	}
 }
+
+// -children=separate: a message's attached message is a document of its
+// own after it, naming its parent, in one stream and under -dir.
+func TestChildrenSeparate(t *testing.T) {
+	dir := t.TempDir()
+	in := filepath.Join(dir, "in")
+	os.Mkdir(in, 0o755)
+	msg := "From: a@example.org\r\nSubject: Outer\r\nMIME-Version: 1.0\r\n" +
+		"Content-Type: multipart/mixed; boundary=b\r\n\r\n" +
+		"--b\r\nContent-Type: text/plain\r\n\r\nOuter body.\r\n" +
+		"--b\r\nContent-Type: message/rfc822\r\nContent-Disposition: attachment; filename=inner.eml\r\n\r\n" +
+		"From: b@example.org\r\nSubject: Inner\r\n\r\nInner body.\r\n" +
+		"--b--\r\n"
+	p := filepath.Join(in, "outer.eml")
+	if err := os.WriteFile(p, []byte(msg), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, errs, code := runCmd(t, "", "-children=separate", p)
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, errs)
+	}
+	ds := docs(t, out)
+	if len(ds) != 2 || len(ds[0].Children) != 0 || ds[1].Source.Origin == nil ||
+		ds[1].Source.Origin.Path != "1" || ds[1].Source.Origin.Parent != "outer.eml" {
+		t.Fatalf("separate: %q", out)
+	}
+	out, _, _ = runCmd(t, "", "-children=separate", "-format", "text", p)
+	if i, j := strings.Index(out, "Outer body."), strings.Index(out, "[child 1: "); i < 0 || j < i ||
+		!strings.Contains(out[j:], " in outer.eml]") || !strings.Contains(out[j:], "Inner body.") {
+		t.Errorf("text: %q", out)
+	}
+	// Under -dir, the child follows its parent in the parent's file.
+	o := filepath.Join(dir, "out")
+	if _, errs, code := runCmd(t, "", "-children=separate", "-dir", o, in); code != 0 {
+		t.Fatalf("exit %d: %s", code, errs)
+	}
+	b, err := os.ReadFile(filepath.Join(o, "outer.eml.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ds := docs(t, string(b)); len(ds) != 2 || ds[1].Source.Origin == nil {
+		t.Errorf("-dir: %q", b)
+	}
+}
