@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.5 (2026-12-04)
+
+Pins go-fast-core v0.4.6 and every library at its latest: go-fast-pdf v0.11.2, go-fast-ooxml v0.13.3, go-fast-msbin v0.10.0, go-fast-odf v0.10.2, go-fast-rtf v0.10.1, go-fast-email v0.10.3, go-fast-html v0.14.4, go-fast-xml v0.13.1. The libraries' changelogs have the figures.
+
+- **Word 6/95 documents give their headers and footers, comments, field codes and links** (msbin v0.10.0), as Word 97 to 2003 documents do; each run is decoded in its font's code page. Their list numbers stay unread (msbin #58).
+- **A name from a file is given as a path only if it is text** (core v0.4.6's `PathOK`): a part, member, storage or stream whose name holds a control character (C1, or U+0000) is read and gives no path, where some gave one that `Validate` refuses (ooxml, msbin, email, html; found by fuzzing). An EPUB's embedded file is named without such characters.
+- **Non-ASCII text is cleaned faster** (core v0.4.5): French about a fifth faster to clean, CJK twice as fast; the text the same.
+- Over the shared corpus (10,313 dev and 3,414 held-out documents, held-out run and counted only), against v0.6.4: JSON and Markdown the same for every document, the same exit status and messages. It holds no `.doc` file, so msbin's Word 6/95 changes are measured on msbin's own corpus (17 dev and 5 held-out Word 6/95 documents change).
+
 ## v0.6.4 (2026-12-04)
 
 Pins go-fast-core v0.4.4, go-fast-html v0.14.2 and go-fast-xml v0.13.0; the others as in v0.6.3.
