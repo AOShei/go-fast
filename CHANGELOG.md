@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.1 (2026-12-04)
+
+The first tagged release since v0.5.0: v0.6.0 (below) was not tagged, and ships here. Pins go-fast-core v0.4.2, go-fast-pdf v0.11.1, go-fast-html v0.14.1, go-fast-ooxml v0.13.0, go-fast-msbin v0.8.0, go-fast-odf v0.10.1, go-fast-rtf v0.9.1, go-fast-email v0.10.1 and go-fast-xml v0.10.1. The libraries' changelogs have the figures. With it, all ten fixes of the source-traceability audit are in the command.
+
+- **`-loc-markers`** (core v0.4.2, fix 4): in Markdown and text, a line before each block with its place, its part and its location as the JSON gives it (`<!-- loc page 3 bbox=72,90.5,540,130 -->`, `[loc body 1 offset=1234 length=310]`), so that chunks of the rendered text keep their citations.
+- **Table rows placed** (fix 8): each row of an HTML or Markdown table has its bytes, each row of a PDF or XPS table its box (`Table.RowLocs`), as CSV, JSON, YAML and XML rows already had.
+- **Chart columns name their cells** (fix 10): `Table.ColLocs` gives each column of a chart's table the range it plots (`Sheet1!$B$2:$B$9`), in `.xlsx`, `.docx`, `.pptx` (naming the embedded workbook) and `.xls`.
+- **Every attached file of a PDF gives its data's bytes** (pdf v0.10.1), so a file attached to the whole document (a Factur-X invoice's XML) is placed too.
+- **PDF and XPS coordinates to two decimals** (pdf v0.11.1): 0.01 point, under a pixel at any resolution.
+- Over the shared corpus (dev and held-out, held-out run and counted only), against v0.6.0: the same documents (13,710), blocks, children (8,817), exit status and messages; every child now says where it stands (8,817, the 4 Factur-X invoices' XML the last); 3,639 more table rows placed.
+
 ## v0.6.0 (2026-12-04)
 
 Pins go-fast-core v0.4.1, go-fast-email v0.10.0, go-fast-html v0.13.0,
