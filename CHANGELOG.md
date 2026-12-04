@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.0 (2026-12-04)
+
+Pins go-fast-core v0.4.1, go-fast-email v0.10.0, go-fast-html v0.13.0,
+go-fast-odf v0.10.0, go-fast-ooxml v0.12.0, go-fast-pdf v0.10.0,
+go-fast-rtf v0.9.0, go-fast-msbin v0.7.0 and go-fast-xml v0.10.0. The
+libraries' changelogs have the figures.
+
+- **Every embedded document says where it stands in its parent** (`Source.Origin`; the source-traceability audit's fix 9), as each library gives it: a mail part's bytes or Outlook storage; a PDF attachment's page and annotation area; an Office or EPUB member; an ODF frame's bytes; a `.doc`/`.xls` object's storage, a `.ppt` object's slide; an RTF `\object` group's bytes; an MHTML part's bytes; an XML element's bytes and anchor. **A member of a zip, tar or gzip archive gives its path in the archive** (`Loc.Path`). Over the shared corpus, every embedded document but 4 has one: the Factur-X/ZUGFeRD invoices attached to a whole PDF, on no page.
+- **`-children=separate`** writes each embedded document, at any depth, as a document of its own after its parent, with `source.origin` (its path among the children, its parent's name, its place); JSON is then a line a document, also for one input, and under `-dir` the documents follow their parent in its file. `TestChildrenSeparate`.
+- Over the shared corpus (dev and held-out, held-out run and counted only), the whole folders against v0.5.0: the same documents (13,710), children (8,817), exit status and messages; 8,813 children now say where they stand.
+
 ## v0.5.0 (2026-12-03)
 
 Pins go-fast-core v0.3.4, go-fast-email v0.8.0, go-fast-html v0.12.0,

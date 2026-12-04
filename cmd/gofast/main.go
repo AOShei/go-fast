@@ -71,6 +71,7 @@ type config struct {
 	quiet     bool
 	opts      gofastcore.Options
 	render    gofastcore.RenderOptions
+	separate  bool // -children=separate
 	extractor *gofast.Extractor
 	maxDepth  int
 	maxMemory int64
@@ -175,6 +176,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		c.opts.Workers = 1
 	}
 	renderFlags.Apply(&c.render)
+	c.separate = renderFlags.Separate()
 
 	inputs, status := collect(flags.Args(), stderr)
 	if len(inputs) == 0 {
@@ -569,13 +571,13 @@ type writer struct {
 	paths     map[string]bool // files written under -dir
 	closed    bool
 	err       error
-	jsonOpts  *gofastcore.JSONOptions // indented for one input, else one line per document
+	jsonOpts  *gofastcore.JSONOptions // indented for one input, else (or with -children=separate) one line per document
 	buf       []byte                  // the JSON of a document; see jsonBufferLimit
 }
 
 func newWriter(c *config, stdout, stderr io.Writer, single bool) *writer {
 	w := &writer{c: c, stderr: stderr, single: single, paths: map[string]bool{}}
-	if single {
+	if single && !c.separate {
 		w.jsonOpts = &gofastcore.JSONOptions{Indent: "  "}
 	}
 	switch {
@@ -635,12 +637,35 @@ func (w *writer) write(r result) {
 }
 
 // render writes a document in the chosen format; between says whether to
-// separate it from the documents before it in one stream.
+// separate it from the documents before it in one stream. With
+// -children=separate its embedded documents, at any depth, follow it as
+// documents of their own, each traced to its place (Source.Origin): a
+// JSON line each, and in text and Markdown after a blank line, the first
+// line naming the child and its parent.
 func (w *writer) render(out io.Writer, r result, between bool) error {
+	if !w.c.separate {
+		return w.renderOne(out, r.doc, r.display, between)
+	}
+	for i, d := range r.doc.Separate() {
+		if i > 0 && w.c.format != "json" {
+			if _, err := fmt.Fprintln(out); err != nil {
+				return err
+			}
+		}
+		if err := w.renderOne(out, d, r.display, between && i == 0); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// renderOne writes one document; between says whether to separate it,
+// under its display name, from the documents before it in one stream.
+func (w *writer) renderOne(out io.Writer, doc *gofastcore.Document, display string, between bool) error {
 	switch w.c.format {
 	case "json":
 		var err error
-		w.buf, err = r.doc.AppendJSON(w.buf[:0], w.jsonOpts)
+		w.buf, err = doc.AppendJSON(w.buf[:0], w.jsonOpts)
 		if err == nil {
 			w.buf = append(w.buf, '\n')
 			_, err = out.Write(w.buf)
@@ -654,9 +679,9 @@ func (w *writer) render(out io.Writer, r result, between bool) error {
 			if w.written > 0 {
 				fmt.Fprintln(out)
 			}
-			fmt.Fprintf(out, "<!-- %s -->\n\n", strings.ReplaceAll(r.display, "--", "- -"))
+			fmt.Fprintf(out, "<!-- %s -->\n\n", strings.ReplaceAll(display, "--", "- -"))
 		}
-		if err := r.doc.WriteMarkdown(out, &w.c.render); err != nil {
+		if err := doc.WriteMarkdown(out, &w.c.render); err != nil {
 			return err
 		}
 		_, err := fmt.Fprintln(out)
@@ -666,9 +691,9 @@ func (w *writer) render(out io.Writer, r result, between bool) error {
 			if w.written > 0 {
 				fmt.Fprintln(out)
 			}
-			fmt.Fprintf(out, "==> %s <==\n", r.display)
+			fmt.Fprintf(out, "==> %s <==\n", display)
 		}
-		if err := r.doc.WriteText(out, &w.c.render); err != nil {
+		if err := doc.WriteText(out, &w.c.render); err != nil {
 			return err
 		}
 		_, err := fmt.Fprintln(out)
