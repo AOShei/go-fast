@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.4 (2026-12-04)
+
+Pins go-fast-core v0.4.4, go-fast-html v0.14.2 and go-fast-xml v0.13.0; the others as in v0.6.3.
+
+- **A formula's number is in the Markdown and text** (core v0.4.4): after the formula in text, and after the display in Markdown (inside it, as `\tag*`, for LaTeX). **Changes Markdown and text output** of numbered formulas.
+- **HTML reads each element's attributes twice less** (html v0.14.2): 0.7% faster, its text the same.
+- Over the shared corpus (dev and held-out, held-out run and counted only), against v0.6.3: JSON the same for all 13,710 documents, the same exit status and messages; Markdown changes in 5 JATS articles, their numbered equations.
+
 ## v0.6.3 (2026-12-04)
 
 Pins go-fast-core v0.4.3 and go-fast-xml v0.12.0; the others as in v0.6.2.
