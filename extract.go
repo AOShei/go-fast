@@ -94,8 +94,8 @@ func (e *Extractor) Extract(ctx context.Context, r io.ReaderAt, size int64, opts
 
 // ExtractKind reads an input whose Kind is decided, as Detect gives it.
 // mimeType is the media type the input is declared with, if any: a
-// charset parameter is the encoding of HTML, Markdown, text, CSV and TSV,
-// and header=present makes the first row of CSV and TSV a header row.
+// charset parameter is the encoding of HTML, Markdown, text, CSV, TSV,
+// JSON, YAML and XML, and header=present makes the first row of CSV and TSV a header row.
 func (e *Extractor) ExtractKind(ctx context.Context, k Kind, mimeType string, r io.ReaderAt, size int64, opts *gofastcore.Options) (*gofastcore.Document, error) {
 	switch k.Library {
 	case LibPDF:
@@ -162,8 +162,8 @@ func (e *Extractor) Child(ctx context.Context, name, mimeType string, r io.Reade
 	return e.ExtractKind(ctx, k, mimeType, r, size, opts)
 }
 
-// archiveDocument reads an archive as one document: no parts, and a child
-// for each member, read through opts.ExtractChild (so core's depth limit
+// archiveDocument reads an archive as one document: one empty body part
+// (with part.no_text, at info), and a child for each member, read through opts.ExtractChild (so core's depth limit
 // bounds nested archives). Members left out are listed as children with
 // a warning saying why, or counted in a warning on the document.
 func (e *Extractor) archiveDocument(ctx context.Context, format string, r io.ReaderAt, size int64, opts *gofastcore.Options) (*gofastcore.Document, error) {

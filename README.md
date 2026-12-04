@@ -17,7 +17,7 @@ gofast -format markdown notes.docx       # one document as Markdown
 |---|---|
 | PDF; XPS and OpenXPS (`.xps`, `.oxps`) | [go-fast-pdf](https://github.com/AOShei/go-fast-pdf) |
 | Word, Excel and PowerPoint 2007 and later (`.docx`, `.xlsx`, `.xlsb`, `.pptx` and their macro and template variants); Visio 2013 and later: drawings, templates and stencils, with and without macros (`.vsdx`, `.vsdm`, `.vstx`, `.vstm`, `.vssx`, `.vssm`; the binary `.vsd` and the XML `.vdx` of Visio 2003-2010 are not read as Visio); and Office documents saved as one XML file: Flat OPC, Word 2003's XML document and Excel 2003's XML spreadsheet | [go-fast-ooxml](https://github.com/AOShei/go-fast-ooxml) |
-| Word, Excel and PowerPoint 97-2003 (`.doc`, `.xls`, `.ppt` and their templates and shows) | [go-fast-msbin](https://github.com/AOShei/go-fast-msbin) |
+| Word, Excel and PowerPoint 97-2003, Word 6/95 and Excel 5/95 (`.doc`, `.xls`, `.ppt` and their templates and shows) | [go-fast-msbin](https://github.com/AOShei/go-fast-msbin) |
 | OpenDocument text, spreadsheets, presentations and drawings (`.odg`), their templates, master documents (`.odm`, `.otm`) and HTML templates (`.oth`), and their flat XML forms | [go-fast-odf](https://github.com/AOShei/go-fast-odf) |
 | RTF | [go-fast-rtf](https://github.com/AOShei/go-fast-rtf) |
 | Email: `.eml`, `.mbox`, Outlook `.msg`, TNEF (`winmail.dat`); calendars (`.ics`, `.ifb`, `.vcs`) and contact lists (`.vcf`, `.vcard`) | [go-fast-email](https://github.com/AOShei/go-fast-email) |
@@ -34,9 +34,11 @@ gofast -format markdown notes.docx       # one document as Markdown
    - gzip and tar are archives.
    - `{\rtf` is RTF.
    - An OLE compound file is Word, Excel or PowerPoint 97-2003 (go-fast-msbin) when its directory holds those formats' streams (go-fast-msbin's `Detect`), and otherwise email. An encrypted XPS document is a compound file too; its `.xps` or `.oxps` name sends it to go-fast-pdf (step 2), which says what it is and refuses it.
+   - A web page a browser saved as one file (MHTML: a `Snapshot-Content-Location` header, or `From` "Saved by ...", and a `multipart/related` content type, as go-fast-html's `Detect` tells it) is go-fast-html's, before the test for a message.
+   - A calendar or a contact list (a first line `BEGIN:VCALENDAR`, `BEGIN:VCARD`, or `BEGIN:` and a component a calendar holds) is email.
    - A TNEF stream, a mailbox's `From ` line (an address, then a date with a time) or a message's header lines (at least two of the headers messages have, one of them `From`, `Received`, `Return-Path`, `Message-ID`, `MIME-Version` or `Delivered-To`) are email.
    - An OpenDocument flat XML file is OpenDocument.
-   - XML is go-fast-xml's: input that begins with an XML declaration (`<?xml`), that has a document type declaration naming a root element other than `html`, or whose first element declares a namespace. A first element named `html` or `svg`, or in the XHTML or SVG namespace, stays with go-fast-html. XML with none of these marks (no declaration, no document type, no namespace) is read as HTML, unless its name or media type says XML.
+   - XML is go-fast-xml's: input that begins with an XML declaration (`<?xml`), that has a document type declaration naming a root element other than `html` or `svg`, or whose first element declares a namespace. A first element named `html` or `svg`, or in the XHTML or SVG namespace, stays with go-fast-html. XML with none of these marks (no declaration, no document type, no namespace) is read as HTML, unless its name or media type says XML.
    - Binary input (images, audio, executables) is read by none.
    - Anything else is what go-fast-html makes of it: HTML when it is markup, else plain text.
 
@@ -92,7 +94,7 @@ gofast [flags] file-or-directory...
 
 **Inputs.**
 - A directory stands for the files in it and below it whose extension is one of the formats above or an archive's. Office lock files (`~$...`) are skipped.
-- A file named on the command line is read whatever its name, its format decided from its bytes.
+- A file named on the command line is read whatever its name: its format is decided by its extension when that is one of the formats above (an Office 97-2003 extension by the bytes, as above), and otherwise by its bytes. Standard input is decided by its bytes alone.
 - `-` is standard input. Standard input, a pipe or a device named as a file is read into memory, up to `-max-input-bytes` (1 GiB by default).
 
 **Output.**
@@ -112,7 +114,7 @@ gofast [flags] file-or-directory...
 | `-spans` | inline styling, links, and declared display of ranges of text |
 | `-cells` | the cells of spreadsheets with their types and formulas |
 | `-password` | for encrypted files |
-| `-key FILE` | a private key (RSA; PEM or DER, PKCS #1 or #8) for a file encrypted for a certificate (an Office file, a PDF with the public-key security handler) and for encrypted files embedded in it; may be given more than once (`Options.Keys`, read by go-fast-core's `AddKeyFlag`, as in every go-fast command) |
+| `-key FILE` | a private key (RSA; PEM or DER, PKCS #1 or #8) for a file encrypted for a certificate (an Office file, a PDF with the public-key security handler) and for encrypted files embedded in it; may be given more than once (`Options.Keys`, read by go-fast-core's `AddKeyFlag`, as the go-fast-ooxml and go-fast-pdf commands read it) |
 | `-charset LABEL` | the character set (`shift_jis`, `gbk`, `windows-1250`, ...) of text that declares none and whose set is not certain from its bytes; without it such a text file is not read, and text in a message has U+FFFD |
 | `-xml-profile FILE` | a go-fast-xml profile file (see its `PROFILE_FORMAT.md`), tried before the built-in profiles and chosen, as they are, by the root element, so it is safe in a batch of any formats; may be given more than once (`Extractor.XMLProfiles`) |
 | `-xml-attributes=false` | in XML no profile fits, leave out the note go-fast-xml makes of each attribute, for data-style XML (`Extractor.XMLAttributes`) |
