@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.3 (2026-12-04)
+
+Pins go-fast-core v0.4.3 and go-fast-xml v0.12.0; the others as in v0.6.2.
+
+- **A paragraph's marker is in the Markdown and text** (core v0.4.3): the labels XML profiles keep as markers (legislation's subsection numbers, patent paragraph numbers, abstract labels, speakers in plays, figure labels, Service Public's boxes) were in the JSON and missing from the rendered text. **Changes Markdown and text output** of XML files with such labels.
+- Over the shared corpus (dev and held-out, held-out run and counted only), against v0.6.2: JSON the same for all 13,710 documents, the same exit status and messages; Markdown changes in 3,273 XML files, those with such markers.
+
 ## v0.6.2 (2026-12-04)
 
 Pins go-fast-ooxml v0.13.1, go-fast-msbin v0.9.0, go-fast-rtf v0.10.0 and go-fast-xml v0.11.0; the others as in v0.6.1. The libraries' changelogs have the figures.
