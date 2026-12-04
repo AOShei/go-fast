@@ -527,6 +527,12 @@ func TestExtractArchive(t *testing.T) {
 	if w := doc.Children[3].Warnings; len(w) != 1 || w[0].Code != gofastcore.WarnChildUnsupported {
 		t.Errorf("png: %+v", w)
 	}
+	// Each member, at any depth, stands in its archive under its path.
+	for _, c := range append(doc.Children, doc.Children[2].Children...) {
+		if o := c.Source.Origin; o == nil || o.Loc.Path != c.Source.Name {
+			t.Errorf("%s: origin %+v", c.Source.Name, o)
+		}
+	}
 	doc, err = (&Extractor{MaxArchiveMembers: 2}).Extract(context.Background(), bytes.NewReader(b), int64(len(b)), &gofastcore.Options{Name: "x.zip"})
 	if err != nil || len(doc.Children) != 2 || len(doc.Warnings) != 1 || doc.Warnings[0].Message != "members past 2 were not read (2 members)" {
 		t.Errorf("members bound: %v %+v", err, doc.Warnings)

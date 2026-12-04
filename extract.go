@@ -192,7 +192,7 @@ func (e *Extractor) archiveDocument(ctx context.Context, format string, r io.Rea
 		// The child takes from the budget what the walk has left, and the
 		// walk then has what the child left.
 		decode.Settle(w.left)
-		doc.Children = append(doc.Children, opts.ExtractChild(ctx, m.Path, "", m.R, m.Size))
+		doc.Children = append(doc.Children, member(opts.ExtractChild(ctx, m.Path, "", m.R, m.Size), m.Path))
 		w.left = max(decode.Left(), 0)
 		return nil
 	}, func(s Skipped) {
@@ -206,7 +206,7 @@ func (e *Extractor) archiveDocument(ctx context.Context, format string, r io.Rea
 			sev = gofastcore.SeverityInfo
 		}
 		child.Warn(sev, code, s.Reason)
-		doc.Children = append(doc.Children, child)
+		doc.Children = append(doc.Children, member(child, s.Path))
 	})
 	decode.Settle(max(w.left, 0))
 	switch {
@@ -262,4 +262,15 @@ func pathExt(name string) string {
 		return ""
 	}
 	return name[i:]
+}
+
+// member gives an archive's member where it stands (Source.Origin): its
+// path in the archive, as Member.Path gives it (none for a name with a
+// control character, which a location's path may not hold).
+func member(c *gofastcore.Document, path string) *gofastcore.Document {
+	if c != nil && c.Source.Origin == nil && path != "" &&
+		strings.IndexFunc(path, func(r rune) bool { return r < 0x20 || r == 0x7F }) < 0 {
+		c.Source.Origin = &gofastcore.ChildPlace{Loc: gofastcore.Location{Path: path}}
+	}
+	return c
 }

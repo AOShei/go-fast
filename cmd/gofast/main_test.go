@@ -419,6 +419,10 @@ func TestChildrenSeparate(t *testing.T) {
 		ds[1].Source.Origin.Path != "1" || ds[1].Source.Origin.Parent != "outer.eml" {
 		t.Fatalf("separate: %q", out)
 	}
+	// go-fast-email gives where it stands: its MIME part's bytes.
+	if o := ds[1].Source.Origin; o.Loc.Length == 0 || !strings.Contains(msg[o.Loc.Offset:o.Loc.Offset+o.Loc.Length], "Inner body.") {
+		t.Errorf("origin %+v", o)
+	}
 	out, _, _ = runCmd(t, "", "-children=separate", "-format", "text", p)
 	if i, j := strings.Index(out, "Outer body."), strings.Index(out, "[child 1: "); i < 0 || j < i ||
 		!strings.Contains(out[j:], " in outer.eml]") || !strings.Contains(out[j:], "Inner body.") {
