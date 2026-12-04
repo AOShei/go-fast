@@ -2,7 +2,7 @@
 
 The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/AOShei/go-fast-core`).
 
-**Status: v0.6.0 (2026-12-04), on go-fast-core v0.4.1 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Status: v0.6.1 (2026-12-04), on go-fast-core v0.4.2 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 go install github.com/AOShei/go-fast/cmd/gofast@latest
@@ -121,6 +121,7 @@ gofast [flags] file-or-directory...
 | `-quiet` | say nothing about files that were read |
 | `-version` | print the version |
 | `-furniture`, `-stored[=kinds]`, `-part-markers`, `-exclude-display[=reasons]`, `-children` | the render flags every go-fast command shares; they affect Markdown and text only |
+| `-loc-markers` | in Markdown and text, a line before each block with its place (part, then page, box, cell range, member, byte offset and length, characters, anchor, as the JSON gives them), so that a chunk keeps its citation |
 | `-children=separate` | each embedded document, at any depth, is written as a document of its own after its parent (JSON: a line each, also for one input; under `-dir`, in its parent's file), with `source.origin`: its path among the children ("3.1"), its parent's name, and where it stands in the parent: the part and the place (bytes, member, page area) the library gives |
 
 ## The package
