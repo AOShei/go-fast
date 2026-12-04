@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.2 (2026-12-04)
+
+Pins go-fast-ooxml v0.13.1, go-fast-msbin v0.9.0, go-fast-rtf v0.10.0 and go-fast-xml v0.11.0; the others as in v0.6.1. The libraries' changelogs have the figures.
+
+- **The picture an embedded object shows names its document** (`Attrs["child"]`) in Word 97-2003 documents and RTF files too, as in .docx and ODF; **an object of a workbook says which sheet and cell it stands at** (`Source.Origin`).
+- **go-fast-xml's `children` numbers documents from 1**, as `child` does everywhere. **Changes output** of XML files with embedded documents: each value is one more.
+- **A large Word document takes half the memory to read** (go-fast-ooxml v0.13.1; output unchanged).
+- Over the shared corpus (dev and held-out, held-out run and counted only), against v0.6.1: the same documents (13,710), blocks, children (8,817), exit status and messages; 17 more pictures name their object's document; XML files' `children` values one more.
+
 ## v0.6.1 (2026-12-04)
 
 The first tagged release since v0.5.0: v0.6.0 (below) was not tagged, and ships here. Pins go-fast-core v0.4.2, go-fast-pdf v0.11.1, go-fast-html v0.14.1, go-fast-ooxml v0.13.0, go-fast-msbin v0.8.0, go-fast-odf v0.10.1, go-fast-rtf v0.9.1, go-fast-email v0.10.1 and go-fast-xml v0.10.1. The libraries' changelogs have the figures. With it, all ten fixes of the source-traceability audit are in the command.
