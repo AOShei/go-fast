@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.6 (2026-12-05)
+
+Pins go-fast-core v0.4.8, go-fast-html v0.14.5, go-fast-msbin v0.10.1, go-fast-rtf v0.10.2, go-fast-xml v0.14.0 and go-fast-email v0.10.4; the others as in v0.6.5. The libraries' changelogs have the detail.
+
+- **An NITF image's attributes carry the profile's prefix** (xml v0.14.0): `mime-type`, `height`, `width` and the other `media-reference` attributes are now `nitf.mime_type`, `nitf.height`, `nitf.width` and so on, also for NITF inside a NewsML-G2 item. **Changes JSON output** of NITF files with images.
+- **A multipart/related message's `start` parameter is read after the 64th parameter** (core v0.4.7, email v0.10.4), so the root is the part it names.
+- **A header of encoded words that never end is read faster** (core v0.4.8): the search for a word's end stops at the first space; 120,000 such words take 4.3 ms where they took 32 ms (amd64; 12 ms where 467 ms on 386). Output unchanged.
+- **Word 6/95 footnotes and endnotes have their place, and DDE fields and the document's bounds are said** (msbin v0.10.1). In every Word document, fields nested more than 64 deep cost a bit each (200,000 nested fields: 80 s to 0.04 s); a link nested that deep is not given.
+- **EPUB member names and media types holding control characters** are cleaned (html v0.14.5). **In an RTF document that encapsulates HTML, an object's picture names its own embedded document** (rtf v0.10.2), not the one before it.
+- Over the shared corpus (10,313 dev and 3,414 held-out documents, held-out run and counted only), against v0.6.5: Markdown the same for every document, the same exit status and messages; JSON differs in 5 NITF files (2 dev, 3 held-out), their images' attribute keys only. It holds no `.doc` file, so msbin's Word changes are checked in msbin.
+
 ## v0.6.5 (2026-12-04)
 
 Pins go-fast-core v0.4.6 and every library at its latest: go-fast-pdf v0.11.2, go-fast-ooxml v0.13.3, go-fast-msbin v0.10.0, go-fast-odf v0.10.2, go-fast-rtf v0.10.1, go-fast-email v0.10.3, go-fast-html v0.14.4, go-fast-xml v0.13.1. The libraries' changelogs have the figures.
