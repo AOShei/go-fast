@@ -17,7 +17,7 @@ import (
 const (
 	LibPDF   = "pdf"   // go-fast-pdf: PDF, XPS and OpenXPS
 	LibOOXML = "ooxml" // go-fast-ooxml: Word, Excel, PowerPoint 2007 and later, Visio 2013 and later
-	LibMSBin = "msbin" // go-fast-msbin: Word, Excel and PowerPoint 97-2003
+	LibMSBin = "msbin" // go-fast-msbin: Word, Excel and PowerPoint 97-2003, Word 6/95, Excel 5/95
 	LibODF   = "odf"   // go-fast-odf: OpenDocument
 	LibRTF   = "rtf"   // go-fast-rtf
 	LibEmail = "email" // go-fast-email: eml, mbox, msg, TNEF, calendars, contacts
@@ -184,9 +184,11 @@ const sniffBytes = 4096
 //     them From, Received, Return-Path, Message-ID, MIME-Version or
 //     Delivered-To) are email;
 //   - an OpenDocument flat XML file is OpenDocument;
-//   - XML is go-fast-xml's: input that begins with an XML declaration, or
-//     whose first element declares a namespace, unless that element is
-//     html or svg, which go-fast-html reads;
+//   - XML is go-fast-xml's: input that begins with an XML declaration,
+//     that has a document type declaration naming a root element other
+//     than html or svg, or whose first element declares a namespace,
+//     unless that element is html or svg (by name or namespace), which
+//     go-fast-html reads;
 //   - binary input (a NUL byte, or many control characters, in the first
 //     4 KiB: images, audio, executables) gives the zero Kind;
 //   - anything else is what go-fast-html's Detect says of it: HTML when
@@ -362,7 +364,6 @@ func isBinary(head []byte) bool {
 	return control*10 > len(head)
 }
 
-// sniffZip decides what a zip archive is from its members.
 // vobjBegin reports whether head begins, after a byte order mark and
 // white space, with the BEGIN line of a calendar or a contact list (a
 // group may come before a vCard's), as go-fast-email reads them.
@@ -381,6 +382,7 @@ func vobjBegin(head []byte) bool {
 	return false
 }
 
+// sniffZip decides what a zip archive is from its members.
 func sniffZip(r io.ReaderAt, size int64) Kind {
 	z, err := zip.NewReader(r, size)
 	if err != nil {

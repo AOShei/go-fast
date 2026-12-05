@@ -8,9 +8,9 @@ import (
 
 // isXML reports whether the start of an input is XML for go-fast-xml: it
 // begins with an XML declaration, has a document type declaration that
-// names a root element other than html, or its first element declares a
-// namespace. A first element named html or svg, or in the XHTML or SVG
-// namespace, is go-fast-html's: XHTML and SVG are read there. head is
+// names a root element other than html or svg, or its first element
+// declares a namespace. A first element named html or svg, or in the
+// XHTML or SVG namespace, is go-fast-html's: XHTML and SVG are read there. head is
 // the start of the input; a UTF-16 byte order mark is followed.
 func isXML(head []byte) bool {
 	head = xmlText(head, false)

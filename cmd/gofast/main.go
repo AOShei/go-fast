@@ -10,8 +10,10 @@
 //
 // A directory stands for the files in it and below it whose extension is
 // one of those formats or an archive's (.zip, .tar, .tgz, .gz). A file
-// named on the command line is read whatever its name, its format decided
-// from its bytes. "-" is standard input.
+// named on the command line is read whatever its name: its format is
+// decided by its extension when that is one of those formats (an Office
+// 97-2003 extension by the bytes), and otherwise by its bytes. "-" is
+// standard input, decided by its bytes alone.
 //
 // Each file of an archive is a document of its own, named by the archive
 // and its path inside it ("data.zip/reports/q3.pdf"); archives inside
