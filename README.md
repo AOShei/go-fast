@@ -140,6 +140,10 @@ doc, err := e.Extract(ctx, r, size, &gofastcore.Options{Name: "report.pdf"})
 
 The go-fast libraries never import each other; this module imports them all. It requires each at a tagged release.
 
+## Before a release
+
+`go run ./internal/corpusdiff -base v0.6.6` compares what a release and the code here give for every file of the public test corpus (`GOFAST_CORPUS`, else `../.testdata/corpus`), in JSON and in Markdown (`-spans` adds JSON with spans). It counts the files that changed in each folder; the development files that changed are named, and `-out dir` keeps what each build gave for them. Held-out files are only counted. The code here is built with the environment's `GOWORK`, so a workspace can bring in libraries not yet released. Each library's CI also runs staticcheck, govulncheck (weekly as well) and an API comparison with its last release: an incompatible change needs a new minor version in the CHANGELOG.
+
 ## Not read yet
 
 - Images, audio and video. The series reads no text from pixels or sound.
