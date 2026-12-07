@@ -1,5 +1,5 @@
-github.com/AOShei/go-fast-core v0.4.9 h1:YH6fVr0gP1l6tyysxI0MeW5UzuVrgCTzgtOCrgzOxms=
-github.com/AOShei/go-fast-core v0.4.9/go.mod h1:Rw95D4DhLU7BIiaCP4LBgA5B2Uo6OK1ptEKDIb1P8wY=
+github.com/AOShei/go-fast-core v0.4.10 h1:hF7zhu1hsbOyhjWmogQpMsVqzw64OrwqPQmldXpvQPY=
+github.com/AOShei/go-fast-core v0.4.10/go.mod h1:Rw95D4DhLU7BIiaCP4LBgA5B2Uo6OK1ptEKDIb1P8wY=
 github.com/AOShei/go-fast-email v0.10.5 h1:EubSnXNIlqmkcNKt1an0gvHjsltXQEW7u7rTCpwukAg=
 github.com/AOShei/go-fast-email v0.10.5/go.mod h1:F4kloKFvUmblw4Aj30DKrCTI7DLT5L8Ju5idpUWKrhA=
 github.com/AOShei/go-fast-html v0.14.6 h1:Kwugbgt4mCnkGvsDikqVQSnIQrb72B5VPXvrx3ygVYc=
@@ -10,9 +10,9 @@ github.com/AOShei/go-fast-odf v0.10.3 h1:ATOZPrs3PnOWjC/04mdRsEJ0qLj6uD9xcaO6Wa+
 github.com/AOShei/go-fast-odf v0.10.3/go.mod h1:5JymL0yZ5jSb+PU4WrzJlUtEZOHd75qyxnRrGswGhdM=
 github.com/AOShei/go-fast-ooxml v0.13.4 h1:/x3iw4z2A1JeJoNarYBYamK/tRP6KxBaVIATePWWPjU=
 github.com/AOShei/go-fast-ooxml v0.13.4/go.mod h1:IISMLW0dOJsDjawax4GVber/zNwEEVmgYX+/gXwPfjw=
-github.com/AOShei/go-fast-pdf v0.11.3 h1:4jaftRkBfbBNQySnOIX855bdPSmRA2iq0D3rTaQZL58=
-github.com/AOShei/go-fast-pdf v0.11.3/go.mod h1:ObXi85hlgSVZp3AlvDJBe70Z5gMdQq0ojagqdlnmGGk=
+github.com/AOShei/go-fast-pdf v0.11.4 h1:uc92a4lMyzNxdemD+3IPLiT9ItFVmwuKpgLQZylLV7E=
+github.com/AOShei/go-fast-pdf v0.11.4/go.mod h1:ObXi85hlgSVZp3AlvDJBe70Z5gMdQq0ojagqdlnmGGk=
 github.com/AOShei/go-fast-rtf v0.10.2 h1:u0n6asfSYzHuM32Cw/Ep7Q9hJIc3aD/6aOM1pbcw1zY=
 github.com/AOShei/go-fast-rtf v0.10.2/go.mod h1:Ty3i1FHlJgrHjDcubkfYQJ+75pgWzMdHrvLKJVvoNlk=
-github.com/AOShei/go-fast-xml v0.14.1 h1:tGVcpN4Qh1Ils2ubxkD7cxl6YKuG5EHBp7wKJ5s64dk=
-github.com/AOShei/go-fast-xml v0.14.1/go.mod h1:zq8Ah4LIzbgpldhykEFgAv45RHoqFlVeQ/dhJOnZ2C4=
+github.com/AOShei/go-fast-xml v0.15.0 h1:duLBE9+7U/EawHfNnXRajND2dXosvJ0va33N7NS4hmM=
+github.com/AOShei/go-fast-xml v0.15.0/go.mod h1:PsbGZY9JsF5hYRsHooxQZnXoQm8qLqK5mPNBYfj0i0g=

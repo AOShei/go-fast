@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.0 (2026-12-07)
+
+Pins go-fast-core v0.4.10, go-fast-xml v0.15.0 and go-fast-pdf v0.11.4; the others as in v0.6.8. The libraries' changelogs have the detail.
+
+- **Binaries.** From this release, each version tag builds `gofast` for Linux, macOS and Windows, on amd64 and arm64, and publishes it on the releases page with SHA-256 checksums and a build-provenance attestation (`gh attestation verify <archive> -R AOShei/go-fast`); the release notes are the version's section of this file. README, "Install". The macOS binaries are not signed by Apple yet. The configuration (`.goreleaser.yaml`) is checked and every platform built on each pull request.
+- **XML: the element path is in `loc.element`, not `attrs.element`** (go-fast-xml v0.15.0, on go-fast-core v0.4.10's new `Location.Element`). A program that reads the JSON of an XML document's blocks finds the path there. The reason is memory: the generic reader gave every block a map for it, which cost more than the block (a 16 MiB file of short paragraphs peaked at 356 MiB, now 232 MiB).
+- **PDF**: two cleanups, the same output (go-fast-pdf v0.11.4).
+- Over the shared corpus (10,313 dev and 3,414 held-out documents, held-out run and counted only), against v0.6.8, with `corpusdiff`: Markdown the same for every document, the same exit status and messages. JSON and JSON with spans change in 1,905 dev documents, all XML, and in 634 held-out documents, XML and one EPUB; with go-fast-xml held at v0.14.1 no EPUB changes, so its change, like the XML ones, is the path moved. go-fast-xml's own comparison over the corpus's XML (9,335 dev and 3,084 held-out files), with the path moved back, found no other difference.
+
 ## v0.6.8 (2026-12-07)
 
 Pins go-fast-core v0.4.9, go-fast-msbin v0.11.1, go-fast-odf v0.10.3, go-fast-html v0.14.6, go-fast-xml v0.14.1, go-fast-email v0.10.5, go-fast-ooxml v0.13.4 and go-fast-pdf v0.11.3; go-fast-rtf as in v0.6.7. The libraries' changelogs have the detail.
