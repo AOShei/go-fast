@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.1 (2026-12-07)
+
+The same code and libraries as v0.7.0; what changes is how it is published.
+
+- **Homebrew, on macOS**: `brew install AOShei/tap/gofast`. Each release writes the cask to [AOShei/homebrew-tap](https://github.com/AOShei/homebrew-tap); it takes the macOS archives only. The binaries are not signed by Apple yet, so the cask removes the mark macOS puts on what is downloaded.
+- **Release notes**: v0.7.0 was published with none, as `changelog: disable` in `.goreleaser.yaml` also skips reading the notes given; they were put on the release by hand. The release workflow now fails if a release's notes are not its section of this file.
+
 ## v0.7.0 (2026-12-07)
 
 Pins go-fast-core v0.4.10, go-fast-xml v0.15.0 and go-fast-pdf v0.11.4; the others as in v0.6.8. The libraries' changelogs have the detail.

@@ -6,43 +6,83 @@ version: 2
 project_name: gofast
 
 builds:
-  - id: gofast
+  # macOS apart from the others, so that the Homebrew cask, for macOS
+  # only, takes its archives alone.
+  - id: gofast-macos
     main: ./cmd/gofast
     binary: gofast
     # Pure Go: the same binary whatever machine builds it.
-    env:
+    env: &env
       - CGO_ENABLED=0
-    flags:
+    flags: &flags
       - -trimpath
-    ldflags:
+    ldflags: &ldflags
       - -s -w
     mod_timestamp: "{{ .CommitTimestamp }}"
-    goos: [linux, darwin, windows]
+    goos: [darwin]
+    goarch: [amd64, arm64]
+  - id: gofast
+    main: ./cmd/gofast
+    binary: gofast
+    env: *env
+    flags: *flags
+    ldflags: *ldflags
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    goos: [linux, windows]
     goarch: [amd64, arm64]
 
 archives:
-  - id: gofast
+  - id: macos
+    ids: [gofast-macos]
     formats: [tar.gz]
-    format_overrides:
-      - goos: windows
-        formats: [zip]
-    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
-    files:
+    name_template: &archive_name "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: &archive_files
       - LICENSE
       - NOTICE
       - README.md
       - CHANGELOG.md
+  - id: gofast
+    ids: [gofast]
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: *archive_name
+    files: *archive_files
 
 checksum:
   name_template: "{{ .ProjectName }}_{{ .Version }}_checksums.txt"
   algorithm: sha256
 
 # The release notes are the version's section of CHANGELOG.md, given by
-# the workflow with --release-notes; no list of commits.
-changelog:
-  disable: true
+# the workflow with --release-notes, which takes the place of a list of
+# commits. The changelog must not be disabled: that skips the step that
+# reads --release-notes too, and the release has no notes (v0.7.0).
 
 release:
   github:
     owner: AOShei
     name: go-fast
+
+# brew install AOShei/tap/gofast, on macOS. The binaries are not signed
+# by Apple yet: without the mark removed, macOS would refuse to run one.
+# GoReleaser cannot push to the tap with the workflow's own token; the
+# secret HOMEBREW_TAP_TOKEN may write the tap's contents and nothing else.
+homebrew_casks:
+  - name: gofast
+    ids: [macos]
+    binaries: [gofast]
+    directory: Casks
+    homepage: https://github.com/AOShei/go-fast
+    description: Reads documents of many formats into one model of text, tables and places
+    repository:
+      owner: AOShei
+      name: homebrew-tap
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    hooks:
+      post:
+        install_steps: |
+          if OS.mac?
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/gofast"]
+          end

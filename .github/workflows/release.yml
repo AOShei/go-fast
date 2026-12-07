@@ -48,6 +48,8 @@ jobs:
           args: release --clean --release-notes ${{ runner.temp }}/notes.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Writes the cask to AOShei/homebrew-tap, and nothing else.
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
 
       - name: The binary says the tag's version
         run: |
@@ -60,3 +62,13 @@ jobs:
       - uses: actions/attest@v4
         with:
           subject-checksums: dist/gofast_${{ steps.notes.outputs.version }}_checksums.txt
+
+      - name: The release has its notes
+        run: |
+          body=$(gh release view "${GITHUB_REF_NAME}" --json body -q .body | tr -d '\r')
+          if [ "$body" != "$(cat "$RUNNER_TEMP/notes.md")" ]; then
+            echo "The release notes are not the CHANGELOG section"
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
