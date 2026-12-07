@@ -29,3 +29,5 @@ go.work.sum
 __pycache__/
 /wheels/
 *.egg-info/
+/npm/test/node_modules/
+/npm-packages/

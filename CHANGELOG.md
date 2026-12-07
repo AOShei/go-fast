@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.3 (2026-12-07)
+
+The command and the libraries as in v0.7.2.
+
+- **Node.js: `npm install go-fast-docs`**, for Linux, macOS (13 or later) and Windows, on x86-64 and arm64, Node 22 or later, with types for TypeScript. As the Python package does, it runs the `gofast` binary of its version: `extract(path)` and `extractBytes(data)` give a promise of the document (the JSON model as an object, or Markdown or text), `extractMany(paths)` an async iterator over many through one command, as they are read, each with its error if it has one; errors are classes named by their kind (`NotFoundError`, `MalformedError`, `PasswordRequiredError`, ...). The binary is in one package per platform (`go-fast-docs-linux-x64`, ...), which npm installs as an optional dependency on that platform only; `npx gofast` is the command. Each release builds the packages from its archives (`npm/build_packages.py`) and publishes them to npm with provenance; each pull request builds them and runs the package's tests on Linux (x86-64 and arm64), macOS and Windows, with Node 22 and the current Node. [npm/go-fast-docs/README.md](npm/go-fast-docs/README.md).
+
 ## v0.7.2 (2026-12-07)
 
 The libraries as in v0.7.1. Without the two new flags, the command writes what it wrote.

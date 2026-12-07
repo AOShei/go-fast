@@ -1,0 +1,39 @@
+{
+  "name": "go-fast-docs",
+  "version": "0.0.0-dev",
+  "description": "Read PDF, Office, OpenDocument, email, HTML, XML and more into one model of text, tables and the places they came from",
+  "keywords": [
+    "pdf",
+    "docx",
+    "xlsx",
+    "pptx",
+    "document",
+    "extraction",
+    "rag",
+    "markdown"
+  ],
+  "homepage": "https://github.com/AOShei/go-fast",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AOShei/go-fast.git",
+    "directory": "npm/go-fast-docs"
+  },
+  "license": "MIT",
+  "author": "Andrew O'Shei",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "gofast": "bin/gofast.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "bin/gofast.js",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "optionalDependencies": {}
+}

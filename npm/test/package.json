@@ -1,0 +1,4 @@
+{
+  "private": true,
+  "description": "The tests of go-fast-docs install it here: npm install --no-save <the packages>"
+}
