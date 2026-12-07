@@ -1,0 +1,62 @@
+name: Release
+
+# A version tag builds the gofast command for Linux, macOS and Windows on
+# amd64 and arm64 (.goreleaser.yaml) and publishes them as a GitHub
+# release, with SHA-256 checksums and a build-provenance attestation
+# (`gh attestation verify <file> -R AOShei/go-fast`). The release notes
+# are the version's section of CHANGELOG.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  artifact-metadata: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v head="## ${GITHUB_REF_NAME} " 'index($0, head) == 1 { on = 1; next } /^## / { if (on) exit } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "CHANGELOG.md has no section for ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        id: notes
+
+      # The binaries take their version from the tag through the Go
+      # toolchain's VCS stamp, which says "+dirty" for a changed tree.
+      - name: The tree is the tag's
+        run: test -z "$(git status --porcelain)"
+
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: v2.20.5
+          args: release --clean --release-notes ${{ runner.temp }}/notes.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: The binary says the tag's version
+        run: |
+          got=$(dist/gofast_linux_amd64_v1/gofast -version)
+          if [ "$got" != "gofast ${GITHUB_REF_NAME}" ]; then
+            echo "gofast -version says '$got', not 'gofast ${GITHUB_REF_NAME}'"
+            exit 1
+          fi
+
+      - uses: actions/attest@v4
+        with:
+          subject-checksums: dist/gofast_${{ steps.notes.outputs.version }}_checksums.txt
