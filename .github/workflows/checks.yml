@@ -60,6 +60,19 @@ jobs:
         with:
           name: wheels
           path: wheels/
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: npm packages
+        run: |
+          v=$(ls dist/*_checksums.txt | sed 's#dist/gofast_##; s#_checksums.txt##')
+          python npm/build_packages.py --dist dist --archive-version "$v" --version 0.0.0-dev --out "$RUNNER_TEMP/npm"
+          mkdir npm-packages
+          for d in "$RUNNER_TEMP"/npm/*; do (cd npm-packages && npm pack "$d"); done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm
+          path: npm-packages/
 
   # The Python package, from the wheels just built, on each platform and
   # on the oldest and newest Python it supports.
@@ -91,6 +104,39 @@ jobs:
           cd python
           python -m pytest -q -p no:cacheprovider tests
           gofast -version
+        shell: bash
+
+  # The npm package, from the packages just built, on each platform and
+  # on the oldest and newest Node it supports.
+  node:
+    if: github.event_name != 'schedule'
+    needs: release-config
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        node: ['22', 'current']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm
+          path: npm-packages
+      - name: Install go-fast-docs and this platform's package
+        run: |
+          platform=$(node -p 'process.platform + "-" + process.arch')
+          cd npm/test
+          npm install --no-save --no-audit --no-fund ../../npm-packages/go-fast-docs-0.0.0-dev.tgz "../../npm-packages/go-fast-docs-$platform-0.0.0-dev.tgz"
+        shell: bash
+      - name: Tests
+        run: |
+          cd npm/test
+          node --test
+          npx gofast -version
         shell: bash
 
   # Known vulnerabilities in the code this module calls, in the standard
