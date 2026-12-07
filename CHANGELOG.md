@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.8 (2026-12-07)
+
+Pins go-fast-core v0.4.9, go-fast-msbin v0.11.1, go-fast-odf v0.10.3, go-fast-html v0.14.6, go-fast-xml v0.14.1, go-fast-email v0.10.5, go-fast-ooxml v0.13.4 and go-fast-pdf v0.11.3; go-fast-rtf as in v0.6.7. The libraries' changelogs have the detail.
+
+- **A small file that stands for far more costs memory in proportion to the limits, not to what it stands for**, in every library. go-fast-core's new `limittest` holds one rule for all of them: an input that stands for at least 1,600 MiB (decompressed, repeated, expanded, declared), read under a limit of 4 and of 16 MiB, may hold at most 16 times the limit and 32 MiB. Each library's `TestAmplification` holds its cases; where a reader held what the input stands for (a sheet's cells reserved by its declared size, a formula shared by every cell, empty slides, entity expansions of markup, fonts and pages decoded side by side, a Markdown paragraph rendered whole), it now holds memory by the limit and says where it was cut. With several workers, a document a limit cuts is cut at the same place as with one (msbin, ooxml, pdf).
+- **Defects found on the way**: with `-cells`, a cell of a Word 97-2003 workbook no longer carries the formula of the cell before it (msbin); a presentation's damaged compressed object is damaged, not over the limit (msbin); an embedded file a limit stops is `limit.exceeded`, not `child.failed` (odf); an Outlook property stream the file cannot give in full is reported (email); a PDF whose first page passes the limit keeps that page, cut (pdf).
+- Over the shared corpus (10,313 dev and 3,414 held-out documents, held-out run and counted only), against v0.6.7, with `corpusdiff`: Markdown the same for every document, the same exit status and messages; JSON and JSON with spans the same but for one held-out Outlook message, whose change comes from go-fast-email v0.10.5 (with email at v0.10.4 and the rest as here, none changes) and is in JSON only, as go-fast-email's reported damaged property streams and listed attachment sizes are.
+
 ## v0.6.7 (2026-12-07)
 
 Pins go-fast-msbin v0.11.0; the others as in v0.6.6. The libraries' changelogs have the detail.
