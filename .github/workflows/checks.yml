@@ -47,6 +47,51 @@ jobs:
           distribution: goreleaser
           version: v2.20.5
           args: release --snapshot --clean
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Python wheels
+        run: |
+          v=$(ls dist/*_checksums.txt | sed 's#dist/gofast_##; s#_checksums.txt##')
+          python python/build_wheels.py --dist dist --archive-version "$v" --version 0.0.0.dev0 --out wheels
+          pip install twine
+          twine check --strict wheels/*.whl
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels
+          path: wheels/
+
+  # The Python package, from the wheels just built, on each platform and
+  # on the oldest and newest Python it supports.
+  python:
+    if: github.event_name != 'schedule'
+    needs: release-config
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        python: ['3.10', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheels
+          path: wheels
+      - name: Install the wheel for this platform
+        run: |
+          python -m pip install pytest
+          python -m pip install --no-index --find-links wheels go-fast-docs
+        shell: bash
+      - name: Tests
+        run: |
+          cd python
+          python -m pytest -q -p no:cacheprovider tests
+          gofast -version
+        shell: bash
 
   # Known vulnerabilities in the code this module calls, in the standard
   # library of the latest Go release and in its dependencies.

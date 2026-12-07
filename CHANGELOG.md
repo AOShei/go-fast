@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.7.2 (2026-12-07)
+
+The libraries as in v0.7.1. Without the two new flags, the command writes what it wrote.
+
+- **Python: `pip install go-fast-docs`** (`import gofast`; PyPI refused `go-fast` as too close to an existing `gofast`), for Linux, macOS (13 or later) and Windows, on x86-64 and arm64, Python 3.10 or later. A wheel for each platform carries the `gofast` binary of the release and runs it: `extract(path)` gives a document (the JSON model as a dict, or Markdown or text), `extract_bytes(data)` one from its bytes, `extract_many(paths)` many through one command, as they are read, each with its error if it has one; errors are exceptions named by their kind (`NotFound`, `Malformed`, `PasswordRequired`, ...). Installing it installs the command too. Each release builds the wheels from its archives (`python/build_wheels.py`) and publishes them to PyPI by Trusted Publishing, with no token stored; each pull request builds them and runs the package's tests on Linux (x86-64 and arm64), macOS and Windows, with Python 3.10 and 3.14. [python/README.md](python/README.md).
+- **`-envelope`**, for programs that run the command: a JSON line for each input, in order, with the path as given and the document, or the error and its kind (`not_found`, `malformed`, `password_required`, ...), or why an archive member was skipped. Without it, a failure is only a message on standard error, and a document names only its file, not its directory.
+- **`-password-env NAME`**: the password from an environment variable, which only the user who runs the command can read, where a command line can be read by every user of the machine. The Python package passes passwords so.
+- The release notes are checked in a job of their own, so that a failed check does not hold back the Python package.
+
 ## v0.7.1 (2026-12-07)
 
 The same code and libraries as v0.7.0; what changes is how it is published.

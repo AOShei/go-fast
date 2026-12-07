@@ -1,0 +1,42 @@
+# The go-fast-docs package for Python (import gofast). Its wheels are built from the release's
+# gofast binaries by build_wheels.py, one per platform; there is no
+# source distribution, as building one would need Go. This file is for
+# working on the package: pip install -e . with GOFAST_BINARY set to a
+# gofast command, then pytest.
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "go-fast-docs"
+dynamic = ["version"]
+description = "Read PDF, Office, OpenDocument, email, HTML, XML and more into one model of text, tables and the places they came from"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Andrew O'Shei" }]
+keywords = ["pdf", "docx", "xlsx", "pptx", "document", "extraction", "rag", "markdown"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/AOShei/go-fast"
+Source = "https://github.com/AOShei/go-fast/tree/main/python"
+Changelog = "https://github.com/AOShei/go-fast/blob/main/CHANGELOG.md"
+
+[project.scripts]
+gofast = "gofast.__main__:main"
+
+[tool.hatch.version]
+path = "src/gofast/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gofast"]
