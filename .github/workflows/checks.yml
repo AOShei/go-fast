@@ -69,6 +69,8 @@ jobs:
           python npm/build_packages.py --dist dist --archive-version "$v" --version 0.0.0-dev --out "$RUNNER_TEMP/npm"
           mkdir npm-packages
           for d in "$RUNNER_TEMP"/npm/*; do (cd npm-packages && npm pack "$d"); done
+          # What the release runs, without publishing.
+          npm/publish.sh 0.0.0-dev --dry-run --tag dev
       - uses: actions/upload-artifact@v7
         with:
           name: npm

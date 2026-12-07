@@ -2,7 +2,7 @@
 
 The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/AOShei/go-fast-core`).
 
-**Status: v0.7.3 (2026-12-07), on go-fast-core v0.4.10 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Status: v0.7.4 (2026-12-07), on go-fast-core v0.4.10 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 gofast -dir out/ ~/documents/            # one JSON file per document, in a tree like the input's
@@ -43,7 +43,7 @@ for r in gofast.extract_many(["inbox/", "archive.zip"]):
 
 The package carries the `gofast` binary of its version and runs it; installing it also installs the command. Its documentation is [python/README.md](python/README.md).
 
-**Node.js**, from v0.7.3, on the same platforms, Node 22 or later:
+**Node.js**, from v0.7.4, on the same platforms, Node 22 or later:
 
 ```
 npm install go-fast-docs

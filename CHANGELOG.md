@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.4 (2026-12-07)
+
+The command and the libraries as in v0.7.3.
+
+- **The npm package is published.** v0.7.3's release did not reach npm: it named each package's file as `npm-packages/<file>.tgz`, which npm takes for a GitHub repository (`user/repo`), and nothing was published. The release now runs `npm/publish.sh`, which names them `./npm-packages/...`, and each pull request runs the same script with `--dry-run`, so the step is checked before a release. v0.7.3 is on PyPI and Homebrew as released; on npm the first version is v0.7.4.
+
 ## v0.7.3 (2026-12-07)
 
 The command and the libraries as in v0.7.2.
