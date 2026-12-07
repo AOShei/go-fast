@@ -3,8 +3,9 @@ name: Release
 # A version tag builds the gofast command for Linux, macOS and Windows on
 # amd64 and arm64 (.goreleaser.yaml) and publishes them as a GitHub
 # release, with SHA-256 checksums and a build-provenance attestation
-# (`gh attestation verify <file> -R AOShei/go-fast`). The release notes
-# are the version's section of CHANGELOG.md.
+# (`gh attestation verify <file> -R AOShei/go-fast`); writes the Homebrew
+# cask to AOShei/homebrew-tap; and publishes the Python package, go-fast-docs,
+# to PyPI. The release notes are the version's section of CHANGELOG.md.
 on:
   push:
     tags: ['v*']
@@ -63,12 +64,60 @@ jobs:
         with:
           subject-checksums: dist/gofast_${{ steps.notes.outputs.version }}_checksums.txt
 
+      # The Python package: a wheel for each platform, with its binary.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Python wheels
+        run: |
+          python python/build_wheels.py --dist dist --archive-version "${{ steps.notes.outputs.version }}" --version "${{ steps.notes.outputs.version }}" --out wheels
+          pip install twine
+          twine check --strict wheels/*.whl
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels
+          path: wheels/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: ${{ runner.temp }}/notes.md
+
+  # The release notes are the version's section of CHANGELOG.md.
+  notes:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: notes
       - name: The release has its notes
         run: |
-          body=$(gh release view "${GITHUB_REF_NAME}" --json body -q .body | tr -d '\r')
-          if [ "$body" != "$(cat "$RUNNER_TEMP/notes.md")" ]; then
+          body=$(gh release view "${GITHUB_REF_NAME}" -R "${GITHUB_REPOSITORY}" --json body -q .body | tr -d '\r')
+          if [ "$body" != "$(cat notes.md)" ]; then
             echo "The release notes are not the CHANGELOG section"
             exit 1
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The wheels go to PyPI by Trusted Publishing: PyPI accepts this
+  # workflow, in the environment pypi, by its GitHub identity, with no
+  # token stored anywhere; the upload carries attestations of the wheels.
+  pypi:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/go-fast-docs
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheels
+          path: wheels
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          packages-dir: wheels/

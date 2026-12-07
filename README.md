@@ -2,7 +2,7 @@
 
 The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/AOShei/go-fast-core`).
 
-**Status: v0.7.1 (2026-12-07), on go-fast-core v0.4.10 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Status: v0.7.2 (2026-12-07), on go-fast-core v0.4.10 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 gofast -dir out/ ~/documents/            # one JSON file per document, in a tree like the input's
@@ -25,6 +25,23 @@ brew install AOShei/tap/gofast
 ```
 
 The macOS binaries are not signed by Apple yet. The Homebrew cask removes the mark macOS puts on what is downloaded; a binary downloaded with a browser keeps it, and macOS will not run it until it is removed: `xattr -d com.apple.quarantine gofast`.
+
+**Python**, from v0.7.2, on Linux, macOS (13 or later) and Windows, x86-64 and arm64, Python 3.10 or later:
+
+```
+pip install go-fast-docs
+```
+
+```python
+import gofast
+
+doc = gofast.extract("report.pdf")                 # the JSON model, as a dict
+md = gofast.extract("notes.docx", format="markdown")
+for r in gofast.extract_many(["inbox/", "archive.zip"]):
+    print(r.path, r.document if r.ok else r.error)
+```
+
+The package carries the `gofast` binary of its version and runs it; installing it also installs the command. Its documentation is [python/README.md](python/README.md).
 
 **With Go** 1.26 or later:
 
@@ -135,6 +152,7 @@ gofast [flags] file-or-directory...
 | `-spans` | inline styling, links, and declared display of ranges of text |
 | `-cells` | the cells of spreadsheets with their types and formulas |
 | `-password` | for encrypted files |
+| `-password-env NAME` | the password, from the environment variable `NAME`: a command line can be read by every user of the machine, the environment only by its own |
 | `-key FILE` | a private key (RSA; PEM or DER, PKCS #1 or #8) for a file encrypted for a certificate (an Office file, a PDF with the public-key security handler) and for encrypted files embedded in it; may be given more than once (`Options.Keys`, read by go-fast-core's `AddKeyFlag`, as the go-fast-ooxml and go-fast-pdf commands read it) |
 | `-charset LABEL` | the character set (`shift_jis`, `gbk`, `windows-1250`, ...) of text that declares none and whose set is not certain from its bytes; without it such a text file is not read, and text in a message has U+FFFD |
 | `-xml-profile FILE` | a go-fast-xml profile file (see its `PROFILE_FORMAT.md`), tried before the built-in profiles and chosen, as they are, by the root element, so it is safe in a batch of any formats; may be given more than once (`Extractor.XMLProfiles`) |
@@ -142,6 +160,7 @@ gofast [flags] file-or-directory...
 | `-max-input-bytes`, `-max-decoded-bytes`, `-max-text-bytes`, `-max-depth` | core's limits (`gofastcore.Limits`), for every document; `-max-input-bytes` also bounds standard input and pipes |
 | `-max-member-bytes`, `-max-archive-bytes`, `-max-memory-bytes` | the archive bounds above |
 | `-quiet` | say nothing about files that were read |
+| `-envelope` | for programs that run `gofast`: a JSON line for each input, in order, naming the path given, `{"path":...,"document":{...}}` (with `-format markdown` or `text`, `"markdown"` or `"text"` and a string), `{"path":...,"error":{"kind":...,"message":...}}` for one that could not be read (`kind`: `not_found`, `malformed`, `unsupported`, `password_required`, `wrong_password`, `key_required`, `limit_exceeded`, or `failed`), `{"path":...,"skipped":...}` for an archive member not read. Without it, a failure is only a message on standard error, and a document names only its file. Not with `-dir` |
 | `-version` | print the version |
 | `-furniture`, `-stored[=kinds]`, `-part-markers`, `-exclude-display[=reasons]`, `-children` | the render flags every go-fast command shares; they affect Markdown and text only |
 | `-loc-markers` | in Markdown and text, a line before each block with its place (part, then page, box, cell range, member, byte offset and length, characters, anchor, as the JSON gives them), so that a chunk keeps its citation |

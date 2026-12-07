@@ -24,3 +24,8 @@ go.work.sum
 *.swp
 *~
 .DS_Store
+
+# Python
+__pycache__/
+/wheels/
+*.egg-info/

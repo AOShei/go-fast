@@ -74,6 +74,7 @@ type config struct {
 	opts      gofastcore.Options
 	render    gofastcore.RenderOptions
 	separate  bool // -children=separate
+	envelope  bool // -envelope
 	extractor *gofast.Extractor
 	maxDepth  int
 	maxMemory int64
@@ -94,6 +95,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		spans       = flags.Bool("spans", false, "record inline styling, links and declared display of ranges of text")
 		cells       = flags.Bool("cells", false, "record the cells of spreadsheets with their types and formulas")
 		password    = flags.String("password", "", "password passed to the extractor of encrypted files")
+		passwordEnv = flags.String("password-env", "", "the name of an environment variable that holds the password, which keeps it off the command line, where other users of the machine can see it")
 		charset     = flags.String("charset", "", "the character set (shift_jis, gbk, windows-1250, ...) of text that declares none and whose set is not recognised from its bytes: such text files are refused without it, and text in messages has U+FFFD")
 		maxInput    = flags.Int64("max-input-bytes", 0, "bytes of one file or member (0: each library's default; -1: no limit)")
 		maxDecoded  = flags.Int64("max-decoded-bytes", 0, "bytes decompressed in one document and the files embedded in it (0: each library's default; -1: no limit)")
@@ -103,6 +105,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		maxArchive  = flags.Int64("max-archive-bytes", 0, "bytes decompressed from one archive and the archives in it (0: the default, 64 GiB; -1: no limit)")
 		maxMemory   = flags.Int64("max-memory-bytes", 0, "bytes of decompressed archive members held at once by all the workers together (0: the default, 4 GiB); one member larger than it is still read, alone")
 		xmlAttrs    = flags.Bool("xml-attributes", true, "in XML read generically (no profile fits), make each attribute a note; -xml-attributes=false leaves them out, for data-style XML")
+		envelope    = flags.Bool("envelope", false, "for programs: write a JSON line for each document and each failure, in order, naming the path given: {\"path\":...,\"document\":{...}} (with -format markdown or text, \"markdown\" or \"text\" and a string), {\"path\":...,\"error\":{\"kind\":...,\"message\":...}}, or {\"path\":...,\"skipped\":...} for an archive member not read; messages still go to standard error")
 		quiet       = flags.Bool("quiet", false, "say nothing about files that were read; failures are still reported")
 		showVersion = flags.Bool("version", false, "print the version and exit")
 	)
@@ -139,10 +142,23 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	if *output != "" && *dir != "" {
 		return fail("-o and -dir cannot be used together")
 	}
+	if *envelope && *dir != "" {
+		return fail("-envelope and -dir cannot be used together")
+	}
 	if *jobs < 1 {
 		return fail("-j wants at least 1")
 	}
-	c := &config{format: *format, output: *output, dir: *dir, jobs: *jobs, quiet: *quiet, maxDepth: *maxDepth,
+	if *passwordEnv != "" {
+		if *password != "" {
+			return fail("-password and -password-env cannot be used together")
+		}
+		v, ok := os.LookupEnv(*passwordEnv)
+		if !ok {
+			return fail("-password-env: %s is not set", *passwordEnv)
+		}
+		*password = v
+	}
+	c := &config{format: *format, output: *output, dir: *dir, jobs: *jobs, quiet: *quiet, envelope: *envelope, maxDepth: *maxDepth,
 		maxMemory: *maxMemory, maxInput: *maxInput,
 		extractor: &gofast.Extractor{MaxMemberBytes: *maxMember, MaxArchiveBytes: *maxArchive, Charset: *charset}}
 	if c.maxMemory == 0 {
@@ -180,7 +196,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 	renderFlags.Apply(&c.render)
 	c.separate = renderFlags.Separate()
 
-	inputs, status := collect(flags.Args(), stderr)
+	inputs, status := collect(flags.Args(), stderr, c.envelope)
 	if len(inputs) == 0 {
 		return max(status, 1)
 	}
@@ -196,12 +212,23 @@ type input struct {
 	path string // as given, or found
 	rel  string // its path under -dir: slash-separated
 	std  bool   // standard input
+	err  error  // with -envelope, what kept the path from being read
 }
 
 // collect makes the list of inputs.
-func collect(args []string, stderr io.Writer) ([]input, int) {
+func collect(args []string, stderr io.Writer, envelope bool) ([]input, int) {
 	var inputs []input
 	status := 0
+	// With -envelope a path that cannot be read is an input that is its
+	// error, so that its line stands in order with the others.
+	failed := func(path string, err error) {
+		if envelope {
+			inputs = append(inputs, input{path: path, err: err})
+			return
+		}
+		fmt.Fprintf(stderr, "gofast: %v\n", err)
+		status = 1
+	}
 	for _, arg := range args {
 		if arg == "-" {
 			inputs = append(inputs, input{path: "-", rel: "stdin", std: true})
@@ -209,8 +236,7 @@ func collect(args []string, stderr io.Writer) ([]input, int) {
 		}
 		info, err := os.Stat(arg)
 		if err != nil {
-			fmt.Fprintf(stderr, "gofast: %v\n", err)
-			status = 1
+			failed(arg, err)
 			continue
 		}
 		if !info.IsDir() {
@@ -220,6 +246,10 @@ func collect(args []string, stderr io.Writer) ([]input, int) {
 		var found []input
 		err = filepath.WalkDir(arg, func(p string, d fs.DirEntry, err error) error {
 			if err != nil {
+				if envelope {
+					found = append(found, input{path: p, err: err})
+					return nil
+				}
 				fmt.Fprintf(stderr, "gofast: %v\n", err)
 				status = 1
 				return nil
@@ -235,8 +265,7 @@ func collect(args []string, stderr io.Writer) ([]input, int) {
 			return nil
 		})
 		if err != nil {
-			fmt.Fprintf(stderr, "gofast: %v\n", err)
-			status = 1
+			failed(arg, err)
 		}
 		sort.Slice(found, func(i, j int) bool { return found[i].path < found[j].path })
 		inputs = append(inputs, found...)
@@ -379,6 +408,12 @@ func (c *config) produce(ctx context.Context, inputs []input, stdin io.Reader, t
 	for _, in := range inputs {
 		if ctx.Err() != nil {
 			return
+		}
+		if in.err != nil {
+			if !send(task{display: in.path, err: in.err}) {
+				return
+			}
+			continue
 		}
 		r, size, closeFn, err := open(in, stdin, c.maxInput)
 		if err != nil {
@@ -579,7 +614,7 @@ type writer struct {
 
 func newWriter(c *config, stdout, stderr io.Writer, single bool) *writer {
 	w := &writer{c: c, stderr: stderr, single: single, paths: map[string]bool{}}
-	if single && !c.separate {
+	if single && !c.separate && !c.envelope {
 		w.jsonOpts = &gofastcore.JSONOptions{Indent: "  "}
 	}
 	switch {
@@ -606,11 +641,25 @@ func (w *writer) write(r result) {
 		if !w.c.quiet {
 			fmt.Fprintf(w.stderr, "%s: %s\n", r.display, r.note)
 		}
+		if w.c.envelope && w.err == nil {
+			w.err = w.envelopeLine(r.display, "skipped", func(b []byte) []byte {
+				return gofastcore.AppendJSONString(b, r.note, nil)
+			})
+		}
 		return
 	}
 	if r.err != nil {
 		if !errors.Is(r.err, context.Canceled) {
 			fmt.Fprintf(w.stderr, "%s: %v\n", r.display, r.err)
+			if w.c.envelope && w.err == nil {
+				w.err = w.envelopeLine(r.display, "error", func(b []byte) []byte {
+					b = append(b, `{"kind":`...)
+					b = gofastcore.AppendJSONString(b, errorKind(r.err), nil)
+					b = append(b, `,"message":`...)
+					b = gofastcore.AppendJSONString(b, r.err.Error(), nil)
+					return append(b, '}')
+				})
+			}
 		}
 		w.failures++
 		w.status = 1
@@ -645,6 +694,18 @@ func (w *writer) write(r result) {
 // JSON line each, and in text and Markdown after a blank line, the first
 // line naming the child and its parent.
 func (w *writer) render(out io.Writer, r result, between bool) error {
+	if w.c.envelope {
+		docs := []*gofastcore.Document{r.doc}
+		if w.c.separate {
+			docs = r.doc.Separate()
+		}
+		for _, d := range docs {
+			if err := w.envelopeDocument(r.display, d); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	if !w.c.separate {
 		return w.renderOne(out, r.doc, r.display, between)
 	}
@@ -701,6 +762,79 @@ func (w *writer) renderOne(out io.Writer, doc *gofastcore.Document, display stri
 		_, err := fmt.Fprintln(out)
 		return err
 	}
+}
+
+// envelopeDocument writes doc as one line of -envelope: under
+// "document" its JSON, or under "markdown" or "text" its rendering as a
+// string.
+func (w *writer) envelopeDocument(path string, doc *gofastcore.Document) error {
+	if w.c.format == "json" {
+		return w.envelopeLine(path, "document", func(b []byte) []byte {
+			b, err := doc.AppendJSON(b, nil)
+			if err != nil {
+				w.err = err
+			}
+			return b
+		})
+	}
+	var sb strings.Builder
+	var err error
+	if w.c.format == "markdown" {
+		err = doc.WriteMarkdown(&sb, &w.c.render)
+	} else {
+		err = doc.WriteText(&sb, &w.c.render)
+	}
+	if err != nil {
+		return err
+	}
+	return w.envelopeLine(path, w.c.format, func(b []byte) []byte {
+		return gofastcore.AppendJSONString(b, sb.String(), nil)
+	})
+}
+
+// envelopeLine writes {"path":path,"key":value} and a line end, value
+// appended by add, to the output.
+func (w *writer) envelopeLine(path, key string, add func([]byte) []byte) error {
+	if w.out == nil {
+		return nil
+	}
+	b := append(w.buf[:0], `{"path":`...)
+	b = gofastcore.AppendJSONString(b, path, nil)
+	b = append(b, ',', '"')
+	b = append(b, key...)
+	b = append(b, '"', ':')
+	b = add(b)
+	b = append(b, '}', '\n')
+	_, err := w.out.Write(b)
+	w.buf = b
+	if cap(w.buf) > jsonBufferLimit {
+		w.buf = nil
+	}
+	return err
+}
+
+// errorKind names what went wrong in an -envelope error, from the errors
+// every library returns (go-fast-core's Err values), "not_found" for a
+// path that does not exist, and "failed" for any other, such as a file
+// that cannot be opened.
+func errorKind(err error) string {
+	switch {
+	case errors.Is(err, gofastcore.ErrPasswordRequired):
+		return "password_required"
+	case errors.Is(err, gofastcore.ErrWrongPassword):
+		return "wrong_password"
+	case errors.Is(err, gofastcore.ErrKeyRequired):
+		return "key_required"
+	case errors.Is(err, gofastcore.ErrLimitExceeded):
+		return "limit_exceeded"
+	case errors.Is(err, gofastcore.ErrUnsupported):
+		return "unsupported"
+	case errors.Is(err, gofastcore.ErrMalformed):
+		return "malformed"
+	case errors.Is(err, fs.ErrNotExist):
+		return "not_found"
+	}
+	return "failed"
 }
 
 // jsonBufferLimit is the largest JSON buffer kept from one document to
