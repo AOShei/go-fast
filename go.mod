@@ -13,6 +13,6 @@ require (
 )
 
 require (
-	github.com/AOShei/go-fast-msbin v0.10.1
+	github.com/AOShei/go-fast-msbin v0.11.0
 	github.com/AOShei/go-fast-xml v0.14.0
 )
