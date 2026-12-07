@@ -4,8 +4,8 @@ github.com/AOShei/go-fast-email v0.10.4 h1:R+Z2Kfz9ghQif42CH3fnaLsO+6LLVdy+av/96
 github.com/AOShei/go-fast-email v0.10.4/go.mod h1:zn4mIbp06Jt003HJ9EXtXqZPtnSso1XLIA07W4kUt9E=
 github.com/AOShei/go-fast-html v0.14.5 h1:pTiwqn7A8XDeZzZl0TpCJj8BNzNbJfGcGvZA8mkRln8=
 github.com/AOShei/go-fast-html v0.14.5/go.mod h1:PeurLqf8cSclHhZZIDaW2m9nl+O1EIj8zdrce0Ehybk=
-github.com/AOShei/go-fast-msbin v0.10.1 h1:MhOKebAPCkZEqNrXM78qrRg5VxgNROMloVkH8KzBmJU=
-github.com/AOShei/go-fast-msbin v0.10.1/go.mod h1:kL9dK+mS0n1S0bhKV9BbzCfUBtEnW4EbRn/osHhz0xw=
+github.com/AOShei/go-fast-msbin v0.11.0 h1:xH5OQ5nUhB3npN69Rsxp3oH6El0jvxffDzLqG8l8sOE=
+github.com/AOShei/go-fast-msbin v0.11.0/go.mod h1:kL9dK+mS0n1S0bhKV9BbzCfUBtEnW4EbRn/osHhz0xw=
 github.com/AOShei/go-fast-odf v0.10.2 h1:eam8AJueFoFrUmQSCHADFyktZjCZOJX40SWn+GxLmhM=
 github.com/AOShei/go-fast-odf v0.10.2/go.mod h1:CKFHH/R1hiZesVF9lQ2268WA4MeKPTuwrHF9uZNr1Mg=
 github.com/AOShei/go-fast-ooxml v0.13.3 h1:0HtcjuUSTnufJAc5WLvB7pwRokppTecJqnQWhg6VkfM=

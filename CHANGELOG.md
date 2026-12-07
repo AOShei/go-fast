@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.7 (2026-12-07)
+
+Pins go-fast-msbin v0.11.0; the others as in v0.6.6. The libraries' changelogs have the detail.
+
+- **Word 6/95 numbered paragraphs have their numbers** (msbin v0.11.0, part of msbin #58): a paragraph of a numbered list is a list item with its number (`1.`, `1)`, `(C)` and so on), counted as Microsoft Word counts them; where Word's counting was not seen, the paragraph has no number rather than a guessed one. Outline levels and heading-style numbering stay unnumbered. **Changes JSON and Markdown output** of Word 6/95 documents with numbered lists.
+- A tar member of the old regular-file type is read as it was: `archive/tar` gives it as a regular file. Output unchanged.
+- For whoever releases: `internal/corpusdiff` compares a release with the code here over the shared corpus (see the README), and every library's CI now runs staticcheck, govulncheck and an API comparison with its last release.
+- Over the shared corpus (10,313 dev and 3,414 held-out documents, held-out run and counted only), against v0.6.6, with `corpusdiff`: JSON, JSON with spans and Markdown the same for every document, the same exit status and messages. It holds no `.doc` file; over msbin's 904 `.doc` files, 6 change in all three outputs, the same 6 as in msbin's own check (5 dev, 1 held-out).
+
 ## v0.6.6 (2026-12-05)
 
 Pins go-fast-core v0.4.8, go-fast-html v0.14.5, go-fast-msbin v0.10.1, go-fast-rtf v0.10.2, go-fast-xml v0.14.0 and go-fast-email v0.10.4; the others as in v0.6.5. The libraries' changelogs have the detail.
