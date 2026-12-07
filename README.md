@@ -2,7 +2,7 @@
 
 The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/AOShei/go-fast-core`).
 
-**Status: v0.7.0 (2026-12-07), on go-fast-core v0.4.10 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Status: v0.7.1 (2026-12-07), on go-fast-core v0.4.10 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ```
 gofast -dir out/ ~/documents/            # one JSON file per document, in a tree like the input's
@@ -18,7 +18,13 @@ gofast -format markdown notes.docx       # one document as Markdown
 gh attestation verify gofast_0.7.0_linux_amd64.tar.gz -R AOShei/go-fast
 ```
 
-The macOS binaries are not signed by Apple yet. A binary downloaded with a browser is marked as from the internet, and macOS will not run it until the mark is removed: `xattr -d com.apple.quarantine gofast`.
+**Homebrew**, on macOS, from v0.7.1:
+
+```
+brew install AOShei/tap/gofast
+```
+
+The macOS binaries are not signed by Apple yet. The Homebrew cask removes the mark macOS puts on what is downloaded; a binary downloaded with a browser keeps it, and macOS will not run it until it is removed: `xattr -d com.apple.quarantine gofast`.
 
 **With Go** 1.26 or later:
 
