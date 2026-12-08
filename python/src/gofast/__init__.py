@@ -1,5 +1,5 @@
-"""Read documents of many formats into one model of text, tables and the
-places they came from: PDF, Word, Excel, PowerPoint, OpenDocument, RTF,
+"""Read documents of many formats into one model of text and tables, each
+block traced to its source: PDF, Word, Excel, PowerPoint, OpenDocument, RTF,
 email, HTML, Markdown, EPUB, XML and more.
 
 The reading is done by the ``gofast`` command, installed with this
