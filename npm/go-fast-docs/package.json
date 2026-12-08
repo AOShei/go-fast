@@ -12,10 +12,10 @@
     "rag",
     "markdown"
   ],
-  "homepage": "https://github.com/AOShei/go-fast",
+  "homepage": "https://github.com/go-fast-docs/go-fast",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AOShei/go-fast.git",
+    "url": "git+https://github.com/go-fast-docs/go-fast.git",
     "directory": "npm/go-fast-docs"
   },
   "license": "MIT",

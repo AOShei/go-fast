@@ -9,7 +9,7 @@ import (
 	"testing"
 	utf16enc "unicode/utf16"
 
-	gofastcore "github.com/AOShei/go-fast-core"
+	gofastcore "github.com/go-fast-docs/go-fast-core"
 )
 
 // compound builds an OLE compound file (version 3, 512-byte sectors)

@@ -17,8 +17,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/AOShei/go-fast-core/inflate"
-	"github.com/AOShei/go-fast-core/ziprecover"
+	"github.com/go-fast-docs/go-fast-core/inflate"
+	"github.com/go-fast-docs/go-fast-core/ziprecover"
 )
 
 // Defaults of the bounds on archives.

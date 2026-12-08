@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	gofastcore "github.com/AOShei/go-fast-core"
-	gofastxml "github.com/AOShei/go-fast-xml"
+	gofastcore "github.com/go-fast-docs/go-fast-core"
+	gofastxml "github.com/go-fast-docs/go-fast-xml"
 )
 
 // TestDetectXML: XML goes to go-fast-xml by its name, its media type or

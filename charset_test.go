@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	gofastcore "github.com/AOShei/go-fast-core"
-	gofasthtml "github.com/AOShei/go-fast-html"
+	gofastcore "github.com/go-fast-docs/go-fast-core"
+	gofasthtml "github.com/go-fast-docs/go-fast-html"
 )
 
 // czech is Czech in windows-1250, which is not certain from its bytes.

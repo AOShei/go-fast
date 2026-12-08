@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.8.0 (2026-12-08)
+
+- **The module moved to `github.com/go-fast-docs/go-fast`**, with the repository, which is now in the go-fast-docs organisation: `go install github.com/go-fast-docs/go-fast/cmd/gofast@latest`. Earlier versions stay available under the old path, `github.com/AOShei/go-fast`, from the Go module proxy. Releases, Homebrew (`brew install AOShei/tap/gofast`), PyPI and npm keep their names.
+- Pins the libraries at their new paths: go-fast-core v0.5.0, go-fast-pdf v0.12.0, go-fast-ooxml v0.14.0, go-fast-msbin v0.12.0, go-fast-odf v0.11.0, go-fast-rtf v0.11.0, go-fast-html v0.15.0, go-fast-email v0.11.0 and go-fast-xml v0.16.0, each the move of the version pinned before. What the command writes is unchanged: over the shared corpus (10,313 dev and 3,414 held-out files, held-out run and counted only), against v0.7.4, JSON, JSON with spans and Markdown are the same for every file, with the same exit status and messages.
+- **Attestations**: from this release, `gh attestation verify <file> -R go-fast-docs/go-fast`. Those of v0.7.0 to v0.7.4, made before the move, are held under the repository's former owner: `gh attestation verify <file> --owner AOShei`.
+- The Python and npm packages' links (homepage, source, changelog) name the new repository.
+- **The README no longer says the Node.js package is on npm from v0.7.4.** v0.7.4 published four of its seven packages: npm has not yet accepted the name of the package for Windows on x86-64, and the packages for Windows and `go-fast-docs` itself are published once it has.
+
 ## v0.7.4 (2026-12-07)
 
 The command and the libraries as in v0.7.3.
