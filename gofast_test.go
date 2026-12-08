@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	gofastcore "github.com/AOShei/go-fast-core"
+	gofastcore "github.com/go-fast-docs/go-fast-core"
 )
 
 type file struct {

@@ -228,7 +228,7 @@ func builds(c config, tmp string) (base, head string, err error) {
 	base, head = c.baseBin, c.headBin
 	if base == "" {
 		dir := filepath.Join(tmp, "base")
-		cmd := exec.Command("go", "install", "github.com/AOShei/go-fast/cmd/gofast@"+c.base)
+		cmd := exec.Command("go", "install", "github.com/go-fast-docs/go-fast/cmd/gofast@"+c.base)
 		cmd.Env = append(os.Environ(), "GOBIN="+dir, "GOWORK=off", "GOFLAGS=")
 		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
 		if err := cmd.Run(); err != nil {

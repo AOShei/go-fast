@@ -61,7 +61,7 @@ checksum:
 
 release:
   github:
-    owner: AOShei
+    owner: go-fast-docs
     name: go-fast
 
 # brew install AOShei/tap/gofast, on macOS. The binaries are not signed
@@ -73,7 +73,7 @@ homebrew_casks:
     ids: [macos]
     binaries: [gofast]
     directory: Casks
-    homepage: https://github.com/AOShei/go-fast
+    homepage: https://github.com/go-fast-docs/go-fast
     description: Reads documents of many formats into one model of text, tables and places
     repository:
       owner: AOShei

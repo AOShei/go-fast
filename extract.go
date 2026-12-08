@@ -8,15 +8,15 @@ import (
 	"mime"
 	"strings"
 
-	gofastcore "github.com/AOShei/go-fast-core"
-	gofastemail "github.com/AOShei/go-fast-email"
-	gofasthtml "github.com/AOShei/go-fast-html"
-	gofastmsbin "github.com/AOShei/go-fast-msbin"
-	gofastodf "github.com/AOShei/go-fast-odf"
-	gofastooxml "github.com/AOShei/go-fast-ooxml"
-	gofastpdf "github.com/AOShei/go-fast-pdf"
-	gofastrtf "github.com/AOShei/go-fast-rtf"
-	gofastxml "github.com/AOShei/go-fast-xml"
+	gofastcore "github.com/go-fast-docs/go-fast-core"
+	gofastemail "github.com/go-fast-docs/go-fast-email"
+	gofasthtml "github.com/go-fast-docs/go-fast-html"
+	gofastmsbin "github.com/go-fast-docs/go-fast-msbin"
+	gofastodf "github.com/go-fast-docs/go-fast-odf"
+	gofastooxml "github.com/go-fast-docs/go-fast-ooxml"
+	gofastpdf "github.com/go-fast-docs/go-fast-pdf"
+	gofastrtf "github.com/go-fast-docs/go-fast-rtf"
+	gofastxml "github.com/go-fast-docs/go-fast-xml"
 )
 
 // Extractor reads any format of the go-fast libraries, and archives. The

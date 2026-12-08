@@ -52,9 +52,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/AOShei/go-fast"
-	gofastcore "github.com/AOShei/go-fast-core"
-	gofastxml "github.com/AOShei/go-fast-xml"
+	"github.com/go-fast-docs/go-fast"
+	gofastcore "github.com/go-fast-docs/go-fast-core"
+	gofastxml "github.com/go-fast-docs/go-fast-xml"
 )
 
 func main() {

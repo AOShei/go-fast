@@ -8,8 +8,8 @@ import (
 	"path"
 	"strings"
 
-	gofasthtml "github.com/AOShei/go-fast-html"
-	gofastmsbin "github.com/AOShei/go-fast-msbin"
+	gofasthtml "github.com/go-fast-docs/go-fast-html"
+	gofastmsbin "github.com/go-fast-docs/go-fast-msbin"
 )
 
 // The libraries an input can be routed to, and the archive formats this

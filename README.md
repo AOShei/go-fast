@@ -1,6 +1,6 @@
 # go-fast
 
-The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/AOShei/go-fast-core`).
+The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/go-fast-docs/go-fast-core`).
 
 **Status: v0.7.4 (2026-12-07), on go-fast-core v0.4.10 (schema 0.4).** The changes are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -12,10 +12,16 @@ gofast -format markdown notes.docx       # one document as Markdown
 
 ## Install
 
-**Binaries**, from v0.7.0: the [releases page](https://github.com/AOShei/go-fast/releases) has `gofast` for Linux, macOS and Windows, on amd64 (x86-64) and arm64, as `.tar.gz` (`.zip` for Windows), with LICENSE, NOTICE, README.md and CHANGELOG.md. Unpack it and put `gofast` on your `PATH`. Each release lists the SHA-256 of every archive, and GitHub holds a build-provenance attestation for each, which says it was built from the tagged source by this repository's release workflow:
+**Binaries**, from v0.7.0: the [releases page](https://github.com/go-fast-docs/go-fast/releases) has `gofast` for Linux, macOS and Windows, on amd64 (x86-64) and arm64, as `.tar.gz` (`.zip` for Windows), with LICENSE, NOTICE, README.md and CHANGELOG.md. Unpack it and put `gofast` on your `PATH`. Each release lists the SHA-256 of every archive, and GitHub holds a build-provenance attestation for each, which says it was built from the tagged source by this repository's release workflow. From v0.8.0:
 
 ```
-gh attestation verify gofast_0.7.0_linux_amd64.tar.gz -R AOShei/go-fast
+gh attestation verify gofast_0.8.0_linux_amd64.tar.gz -R go-fast-docs/go-fast
+```
+
+v0.7.0 to v0.7.4 were built before the repository moved to the go-fast-docs organisation; their attestations are held under its former owner:
+
+```
+gh attestation verify gofast_0.7.4_linux_amd64.tar.gz --owner AOShei
 ```
 
 **Homebrew**, on macOS, from v0.7.1:
@@ -43,7 +49,7 @@ for r in gofast.extract_many(["inbox/", "archive.zip"]):
 
 The package carries the `gofast` binary of its version and runs it; installing it also installs the command. Its documentation is [python/README.md](python/README.md).
 
-**Node.js**, from v0.7.4, on the same platforms, Node 22 or later:
+**Node.js**, on the same platforms, Node 22 or later. Not on npm yet: npm has not yet accepted the name of the package for Windows on x86-64, and the packages are published once it has. Then:
 
 ```
 npm install go-fast-docs
@@ -63,21 +69,21 @@ As the Python package does, it runs the `gofast` binary of its version, which np
 **With Go** 1.26 or later:
 
 ```
-go install github.com/AOShei/go-fast/cmd/gofast@latest
+go install github.com/go-fast-docs/go-fast/cmd/gofast@latest
 ```
 
 ## What is read, and by which library
 
 | Formats | Library |
 |---|---|
-| PDF; XPS and OpenXPS (`.xps`, `.oxps`) | [go-fast-pdf](https://github.com/AOShei/go-fast-pdf) |
-| Word, Excel and PowerPoint 2007 and later (`.docx`, `.xlsx`, `.xlsb`, `.pptx` and their macro and template variants); Visio 2013 and later: drawings, templates and stencils, with and without macros (`.vsdx`, `.vsdm`, `.vstx`, `.vstm`, `.vssx`, `.vssm`; the binary `.vsd` and the XML `.vdx` of Visio 2003-2010 are not read as Visio); and Office documents saved as one XML file: Flat OPC, Word 2003's XML document and Excel 2003's XML spreadsheet | [go-fast-ooxml](https://github.com/AOShei/go-fast-ooxml) |
-| Word, Excel and PowerPoint 97-2003, Word 6/95 and Excel 5/95 (`.doc`, `.xls`, `.ppt` and their templates and shows) | [go-fast-msbin](https://github.com/AOShei/go-fast-msbin) |
-| OpenDocument text, spreadsheets, presentations and drawings (`.odg`), their templates, master documents (`.odm`, `.otm`) and HTML templates (`.oth`), and their flat XML forms | [go-fast-odf](https://github.com/AOShei/go-fast-odf) |
-| RTF | [go-fast-rtf](https://github.com/AOShei/go-fast-rtf) |
-| Email: `.eml`, `.mbox`, Outlook `.msg`, TNEF (`winmail.dat`); calendars (`.ics`, `.ifb`, `.vcs`) and contact lists (`.vcf`, `.vcard`) | [go-fast-email](https://github.com/AOShei/go-fast-email) |
-| HTML, Markdown (also Cursor rules `.mdc`, Quarto `.qmd`, R Markdown `.Rmd`; front matter to the metadata), plain text, EPUB, CSV, TSV, Jupyter notebooks, JSON and YAML (`.json`, `.jsonc`, `.jsonl`, `.ndjson`, `.jsonlines`, `.geojson`, `.yaml`, `.yml`; cut along their structure, records as tables; by name, never by content), web pages saved as one file (`.mht`, `.mhtml`), subtitles (`.srt`, `.vtt`, `.webvtt`) | [go-fast-html](https://github.com/AOShei/go-fast-html) |
-| XML of any schema (`.xml`, `.dita`, `.ditamap`, `.docbook`, `.tei`, `.rss`, `.atom`, and the translation files `.xlf`, `.xliff`, `.tmx`, `.sdlxliff`, `.mxliff`, `.mqxliff`), with 26 built-in profiles: Akoma Ntoso, BOAMP, Canadian federal laws, HL7 CDA, Cross Industry Invoice (Factur-X, ZUGFeRD 2, XRechnung), CLML, DILA case law, DITA, DocBook, EU eForms, web feeds (RSS, Atom), Formex, JATS, Légifrance, NewsML-G2, NITF, patents, PubMed, S1000D, Service-Public, TED, TEI, TMX, UBL invoices (Peppol) and XLIFF 1.x and 2.x. A feed is one document. The `feed` profile hands an item's HTML, `newsml-g2` an item's XHTML body, `boamp` a notice's HTML page, and the invoice and XLIFF profiles their base64 attachments, to the library that reads them, as child documents | [go-fast-xml](https://github.com/AOShei/go-fast-xml) |
+| PDF; XPS and OpenXPS (`.xps`, `.oxps`) | [go-fast-pdf](https://github.com/go-fast-docs/go-fast-pdf) |
+| Word, Excel and PowerPoint 2007 and later (`.docx`, `.xlsx`, `.xlsb`, `.pptx` and their macro and template variants); Visio 2013 and later: drawings, templates and stencils, with and without macros (`.vsdx`, `.vsdm`, `.vstx`, `.vstm`, `.vssx`, `.vssm`; the binary `.vsd` and the XML `.vdx` of Visio 2003-2010 are not read as Visio); and Office documents saved as one XML file: Flat OPC, Word 2003's XML document and Excel 2003's XML spreadsheet | [go-fast-ooxml](https://github.com/go-fast-docs/go-fast-ooxml) |
+| Word, Excel and PowerPoint 97-2003, Word 6/95 and Excel 5/95 (`.doc`, `.xls`, `.ppt` and their templates and shows) | [go-fast-msbin](https://github.com/go-fast-docs/go-fast-msbin) |
+| OpenDocument text, spreadsheets, presentations and drawings (`.odg`), their templates, master documents (`.odm`, `.otm`) and HTML templates (`.oth`), and their flat XML forms | [go-fast-odf](https://github.com/go-fast-docs/go-fast-odf) |
+| RTF | [go-fast-rtf](https://github.com/go-fast-docs/go-fast-rtf) |
+| Email: `.eml`, `.mbox`, Outlook `.msg`, TNEF (`winmail.dat`); calendars (`.ics`, `.ifb`, `.vcs`) and contact lists (`.vcf`, `.vcard`) | [go-fast-email](https://github.com/go-fast-docs/go-fast-email) |
+| HTML, Markdown (also Cursor rules `.mdc`, Quarto `.qmd`, R Markdown `.Rmd`; front matter to the metadata), plain text, EPUB, CSV, TSV, Jupyter notebooks, JSON and YAML (`.json`, `.jsonc`, `.jsonl`, `.ndjson`, `.jsonlines`, `.geojson`, `.yaml`, `.yml`; cut along their structure, records as tables; by name, never by content), web pages saved as one file (`.mht`, `.mhtml`), subtitles (`.srt`, `.vtt`, `.webvtt`) | [go-fast-html](https://github.com/go-fast-docs/go-fast-html) |
+| XML of any schema (`.xml`, `.dita`, `.ditamap`, `.docbook`, `.tei`, `.rss`, `.atom`, and the translation files `.xlf`, `.xliff`, `.tmx`, `.sdlxliff`, `.mxliff`, `.mqxliff`), with 26 built-in profiles: Akoma Ntoso, BOAMP, Canadian federal laws, HL7 CDA, Cross Industry Invoice (Factur-X, ZUGFeRD 2, XRechnung), CLML, DILA case law, DITA, DocBook, EU eForms, web feeds (RSS, Atom), Formex, JATS, Légifrance, NewsML-G2, NITF, patents, PubMed, S1000D, Service-Public, TED, TEI, TMX, UBL invoices (Peppol) and XLIFF 1.x and 2.x. A feed is one document. The `feed` profile hands an item's HTML, `newsml-g2` an item's XHTML body, `boamp` a notice's HTML page, and the invoice and XLIFF profiles their base64 attachments, to the library that reads them, as child documents | [go-fast-xml](https://github.com/go-fast-docs/go-fast-xml) |
 | zip, tar, gzip (`.tar.gz`, `.tgz`, `.gz`) | this module |
 
 **How the format is decided** (`Detect`):

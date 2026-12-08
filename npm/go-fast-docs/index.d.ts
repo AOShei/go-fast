@@ -1,4 +1,4 @@
-/** go-fast-core's document model, as JSON: see https://github.com/AOShei/go-fast-core. */
+/** go-fast-core's document model, as JSON: see https://github.com/go-fast-docs/go-fast-core. */
 export type Document = Record<string, any>;
 
 export type Format = 'json' | 'markdown' | 'text';

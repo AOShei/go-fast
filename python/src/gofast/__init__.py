@@ -4,7 +4,7 @@ email, HTML, Markdown, EPUB, XML and more.
 
 The reading is done by the ``gofast`` command, installed with this
 package; each call runs it. The model is go-fast-core's, as JSON: see
-https://github.com/AOShei/go-fast-core.
+https://github.com/go-fast-docs/go-fast-core.
 
     import gofast
 

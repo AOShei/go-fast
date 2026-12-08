@@ -66,7 +66,7 @@ jobs:
           go-version: stable
       - name: Only go-fast modules may be required
         run: |
-          extra=$(go list -m all | awk 'NR>1 {print $1}' | grep -v '^github.com/AOShei/go-fast-' || true)
+          extra=$(go list -m all | awk 'NR>1 {print $1}' | grep -v '^github.com/go-fast-docs/go-fast-' || true)
           if [ -n "$extra" ]; then echo "unexpected modules:"; echo "$extra"; exit 1; fi
       - name: No replace directives or workspace
         run: |
