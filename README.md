@@ -65,7 +65,7 @@ for r in gofast.extract_many(["inbox/", "archive.zip"]):
 
 The package carries the `gofast` binary of its version and runs it; installing it also installs the command. Its documentation is [python/README.md](python/README.md).
 
-**Node.js**, on the same platforms, Node 22 or later. Not on npm yet: npm has not yet accepted the name of the package for Windows on x86-64, and the packages are published once it has. Then:
+**Node.js**, on the same platforms, Node 22 or later. Not on npm yet: npm refused the name of the package for Windows on x86-64, and the release after v0.8.1 publishes the platforms' packages under the go-fast-docs organisation's scope instead. Then:
 
 ```
 npm install go-fast-docs
@@ -80,7 +80,7 @@ for await (const r of extractMany(['inbox/', 'archive.zip'])) {
 }
 ```
 
-As the Python package does, it runs the `gofast` binary of its version, which npm installs with it from the package for the platform (`go-fast-docs-linux-x64`, ...); `npx gofast` is the command. Its documentation is [npm/go-fast-docs/README.md](npm/go-fast-docs/README.md).
+As the Python package does, it runs the `gofast` binary of its version, which npm installs with it from the package for the platform (`@go-fast-docs/linux-x64`, ...); `npx gofast` is the command. Its documentation is [npm/go-fast-docs/README.md](npm/go-fast-docs/README.md).
 
 **With Go** 1.26 or later:
 

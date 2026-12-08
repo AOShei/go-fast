@@ -9,12 +9,12 @@ const path = require('node:path');
 const readline = require('node:readline');
 
 const PLATFORMS = {
-  'linux-x64': 'go-fast-docs-linux-x64',
-  'linux-arm64': 'go-fast-docs-linux-arm64',
-  'darwin-x64': 'go-fast-docs-darwin-x64',
-  'darwin-arm64': 'go-fast-docs-darwin-arm64',
-  'win32-x64': 'go-fast-docs-win32-x64',
-  'win32-arm64': 'go-fast-docs-win32-arm64',
+  'linux-x64': '@go-fast-docs/linux-x64',
+  'linux-arm64': '@go-fast-docs/linux-arm64',
+  'darwin-x64': '@go-fast-docs/darwin-x64',
+  'darwin-arm64': '@go-fast-docs/darwin-arm64',
+  'win32-x64': '@go-fast-docs/win32-x64',
+  'win32-arm64': '@go-fast-docs/win32-arm64',
 };
 
 /**

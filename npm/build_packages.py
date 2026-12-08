@@ -2,14 +2,17 @@
 """Build the go-fast-docs npm packages from the gofast archives of a release.
 
 The package go-fast-docs holds the JavaScript; one package per platform,
-go-fast-docs-<os>-<cpu>, holds that platform's gofast binary, and npm
+@go-fast-docs/<os>-<cpu>, holds that platform's gofast binary, and npm
 installs only the one that fits (its "os" and "cpu"), as an optional
-dependency of go-fast-docs at the same version.
+dependency of go-fast-docs at the same version. The platforms' packages
+are in the go-fast-docs organisation's scope, as esbuild's are in its
+own: only the organisation can publish there.
 
     python3 npm/build_packages.py --dist dist --archive-version 0.7.3 --version 0.7.3 --out npm-out
 
 writes a directory for each package under --out, ready for `npm pack` or
-`npm publish`. The standard library only.
+`npm publish`: go-fast-docs, and go-fast-docs-<os>-<cpu> for a platform's,
+the name `npm pack` gives its file. The standard library only.
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 MAIN = HERE / "go-fast-docs"
 NAME = "go-fast-docs"
+SCOPE = "@go-fast-docs"
 
 # The archives' binaries are the wheels' too: read them the same way.
 _spec = importlib.util.spec_from_file_location("build_wheels", ROOT / "python" / "build_wheels.py")
@@ -46,9 +50,9 @@ def write_json(path: Path, value: dict) -> None:
 
 
 def platform_package(dist: Path, archive_version: str, version: str, goos: str, goarch: str,
-                     os_: str, cpu: str, main: dict, out: Path) -> str:
-    name = f"{NAME}-{os_}-{cpu}"
-    d = out / name
+                     os_: str, cpu: str, main: dict, out: Path) -> tuple[str, Path]:
+    name = f"{SCOPE}/{os_}-{cpu}"
+    d = out / f"{NAME}-{os_}-{cpu}"
     (d / "bin").mkdir(parents=True)
     exe = "gofast.exe" if goos == "windows" else "gofast"
     binary = d / "bin" / exe
@@ -74,14 +78,14 @@ def platform_package(dist: Path, archive_version: str, version: str, goos: str, 
         "files": [f"bin/{exe}", "LICENSE", "NOTICE"],
         "preferUnplugged": True,
     })
-    return name
+    return name, d
 
 
 def build(dist: Path, archive_version: str, version: str, out: Path) -> list[Path]:
     if out.exists():
         raise SystemExit(f"{out} exists; give a new directory")
     main = json.loads((MAIN / "package.json").read_text(encoding="utf-8"))
-    names = [platform_package(dist, archive_version, version, *t, main, out) for t in TARGETS]
+    platforms = [platform_package(dist, archive_version, version, *t, main, out) for t in TARGETS]
     d = out / NAME
     for f in MAIN_FILES:
         (d / f).parent.mkdir(parents=True, exist_ok=True)
@@ -91,9 +95,9 @@ def build(dist: Path, archive_version: str, version: str, out: Path) -> list[Pat
         shutil.copyfile(ROOT / f, d / f)
     main["version"] = version
     main["files"] = MAIN_FILES + ["LICENSE", "NOTICE"]
-    main["optionalDependencies"] = {n: version for n in names}
+    main["optionalDependencies"] = {n: version for n, _ in platforms}
     write_json(d / "package.json", main)
-    return [out / n for n in names] + [d]
+    return [pd for _, pd in platforms] + [d]
 
 
 def main() -> int:

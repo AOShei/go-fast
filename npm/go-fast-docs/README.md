@@ -18,7 +18,7 @@ for await (const r of gofast.extractMany(['inbox/', 'archive.zip'], { workers: 8
 }
 ```
 
-The package runs the `gofast` command, a single program with no dependencies, which npm installs with it from the package for your platform (`go-fast-docs-linux-x64`, `-linux-arm64`, `-darwin-x64`, `-darwin-arm64`, `-win32-x64`, `-win32-arm64`). Installing it also gives the command: `npx gofast -h`. Node 22 or later; macOS 13 or later.
+The package runs the `gofast` command, a single program with no dependencies, which npm installs with it from the package for your platform (`@go-fast-docs/linux-x64`, `linux-arm64`, `darwin-x64`, `darwin-arm64`, `win32-x64`, `win32-arm64`). Installing it also gives the command: `npx gofast -h`. Node 22 or later; macOS 13 or later.
 
 **The model** is go-fast-core's, given as JSON: a document has parts (pages, sheets, slides, a body), parts have blocks (headings, paragraphs, list items, tables, images, notes), and every block says where it came from (`loc`: a box on a page, a cell range, byte offsets, an anchor), so an answer built from it can be cited. Its fields are described in [go-fast-core](https://github.com/go-fast-docs/go-fast-core). `format: 'markdown'` and `'text'` give the document as a string.
 
