@@ -96,7 +96,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        # A pull request runs every system; a push to main (a merge) runs
+        # Linux only, to test the merged code without waiting again for
+        # macOS and Windows runners.
+        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest", "ubuntu-24.04-arm"]') || fromJSON('["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]') }}
         python: ['3.10', '3.14']
     runs-on: ${{ matrix.os }}
     steps:
@@ -128,7 +131,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        # A pull request runs every system; a push to main (a merge) runs
+        # Linux only, to test the merged code without waiting again for
+        # macOS and Windows runners.
+        os: ${{ github.event_name == 'push' && fromJSON('["ubuntu-latest", "ubuntu-24.04-arm"]') || fromJSON('["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]') }}
         node: ['22', 'current']
     runs-on: ${{ matrix.os }}
     steps:
