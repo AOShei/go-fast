@@ -65,7 +65,7 @@ for r in gofast.extract_many(["inbox/", "archive.zip"]):
 
 The package carries the `gofast` binary of its version and runs it; installing it also installs the command. Its documentation is [python/README.md](python/README.md).
 
-**Node.js**, on the same platforms, Node 22 or later. Not on npm yet: npm refused the name of the package for Windows on x86-64, and the release after v0.8.1 publishes the platforms' packages under the go-fast-docs organisation's scope instead. Then:
+**Node.js**, on the same platforms, Node 22 or later, from v0.8.2:
 
 ```
 npm install go-fast-docs
