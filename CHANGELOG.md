@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.2 (2026-12-08)
+
+The command and the libraries as in v0.8.1.
+
+- **npm: the platforms' packages are in the go-fast-docs organisation's scope**, `@go-fast-docs/linux-x64`, `@go-fast-docs/linux-arm64`, `@go-fast-docs/darwin-x64`, `@go-fast-docs/darwin-arm64`, `@go-fast-docs/win32-x64` and `@go-fast-docs/win32-arm64`, as esbuild's are in its own; the package to install is still `go-fast-docs`. npm's spam detection refused the name `go-fast-docs-win32-x64` at v0.7.4, v0.8.0 and v0.8.1, so `go-fast-docs` itself was never published, and nothing could install the four unscoped packages that were (`go-fast-docs-linux-x64`, `-linux-arm64`, `-darwin-x64`, `-darwin-arm64`); they are deprecated.
+
 ## v0.8.1 (2026-12-08)
 
 The command and the libraries as in v0.8.0.
