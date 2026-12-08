@@ -1,7 +1,7 @@
 {
   "name": "go-fast-docs",
   "version": "0.0.0-dev",
-  "description": "Read PDF, Office, OpenDocument, email, HTML, XML and more into one model of text, tables and the places they came from",
+  "description": "Extract text and tables from PDF, Office, OpenDocument, email, HTML, XML and more, each block traced to its source",
   "keywords": [
     "pdf",
     "docx",

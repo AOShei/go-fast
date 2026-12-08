@@ -74,7 +74,7 @@ homebrew_casks:
     binaries: [gofast]
     directory: Casks
     homepage: https://github.com/go-fast-docs/go-fast
-    description: Reads documents of many formats into one model of text, tables and places
+    description: Extract text and tables from PDF, Office, OpenDocument, email, HTML, XML and more, each block traced to its source
     repository:
       owner: AOShei
       name: homebrew-tap
@@ -99,7 +99,7 @@ nfpms:
     vendor: go-fast-docs
     homepage: https://github.com/go-fast-docs/go-fast
     maintainer: "Andrew O’Shei"
-    description: Reads documents of many formats into one model of text, tables and places
+    description: Extract text and tables from PDF, Office, OpenDocument, email, HTML, XML and more, each block traced to its source
     license: MIT
     section: utils
     bindir: /usr/bin
@@ -119,7 +119,7 @@ scoops:
     ids: [gofast]
     directory: bucket
     homepage: https://github.com/go-fast-docs/go-fast
-    description: Reads documents of many formats into one model of text, tables and places
+    description: Extract text and tables from PDF, Office, OpenDocument, email, HTML, XML and more, each block traced to its source
     license: MIT
     repository:
       owner: AOShei

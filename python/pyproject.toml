@@ -10,7 +10,7 @@ build-backend = "hatchling.build"
 [project]
 name = "go-fast-docs"
 dynamic = ["version"]
-description = "Read PDF, Office, OpenDocument, email, HTML, XML and more into one model of text, tables and the places they came from"
+description = "Extract text and tables from PDF, Office, OpenDocument, email, HTML, XML and more, each block traced to its source"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

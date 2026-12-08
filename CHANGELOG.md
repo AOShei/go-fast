@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.3 (2026-12-08)
+
+The command and the libraries as in v0.8.2.
+
+- **The packages' descriptions are reworded**: npm, PyPI, the Homebrew cask, the Scoop manifest and the `.deb` and `.rpm` packages now say "Extract text and tables from PDF, Office, OpenDocument, email, HTML, XML and more, each block traced to its source", and the npm and Python READMEs open the same way.
+- CI fails on phrasing these projects no longer use (`.github/banned-phrases.txt`).
+
 ## v0.8.2 (2026-12-08)
 
 The command and the libraries as in v0.8.1.
@@ -149,7 +156,7 @@ go-fast-pdf v0.9.5; go-fast-rtf v0.7.1 and go-fast-xml v0.9.1 as before.
 The libraries' changelogs have the figures.
 
 - **`-key FILE`**: a private key for files encrypted for a certificate (Office files, PDFs with the public-key security handler), passed as `Options.Keys` to every library and to embedded documents; go-fast-core's `AddKeyFlag`, as every go-fast command now has it (audit U-5).
-- **Every block of an `.eml` or `.mbox` file has its place in the file** (email v0.8.0): `Loc.Offset` and `Loc.Length`, the bytes of the file it came from, for its body text and its header fields.
+- **Every block of an `.eml` or `.mbox` file records its location in the file** (email v0.8.0): `Loc.Offset` and `Loc.Length`, its bytes, for its body text and its header fields.
 - **EPUB traceability** (html v0.12.0): each chapter has its member path (`Part.Path`); a link inside the book names the member and id it points to; endnotes gathered in a chapter of their own take their mark from their first reference; with `-spans`, ids inside paragraphs are span anchors, so that a reference and its note link to each other both ways. **Changes output** of EPUBs.
 - **A document held whole in a flat ODF file is extracted** (odf v0.8.0) and listed with the embedded documents, where it was counted as unread.
 - **Word 95 files with extended characters are read in full** (msbin v0.5.2), where they gave half their text.

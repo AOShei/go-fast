@@ -1,6 +1,6 @@
 'use strict';
-// go-fast-docs: read documents of many formats into one model of text,
-// tables and the places they came from, by running the gofast command
+// go-fast-docs: read documents of many formats into one model of text
+// and tables, each block traced to its source, by running the gofast command
 // installed with this package (one platform package carries it).
 
 const { spawn } = require('node:child_process');
