@@ -2,9 +2,10 @@ name: Release
 
 # A version tag builds the gofast command for Linux, macOS and Windows on
 # amd64 and arm64 (.goreleaser.yaml) and publishes them as a GitHub
-# release, with SHA-256 checksums and a build-provenance attestation
-# (`gh attestation verify <file> -R go-fast-docs/go-fast`); writes the Homebrew
-# cask to AOShei/homebrew-tap; and publishes the Python package,
+# release, with .deb and .rpm packages for Linux, SHA-256 checksums and a
+# build-provenance attestation (`gh attestation verify <file> -R
+# go-fast-docs/go-fast`); writes the Homebrew cask to AOShei/homebrew-tap
+# and the Scoop manifest to AOShei/scoop-bucket; and publishes the Python package,
 # go-fast-docs, to PyPI, and the npm package, go-fast-docs, to npm. The
 # release notes are the version's section of CHANGELOG.md.
 on:
@@ -54,6 +55,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Writes the cask to AOShei/homebrew-tap, and nothing else.
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          # Writes the manifest to AOShei/scoop-bucket, and nothing else.
+          SCOOP_BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
 
       - name: The binary says the tag's version
         run: |
