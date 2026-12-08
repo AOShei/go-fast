@@ -32,6 +32,22 @@ brew install AOShei/tap/gofast
 
 The macOS binaries are not signed by Apple yet. The Homebrew cask removes the mark macOS puts on what is downloaded; a binary downloaded with a browser keeps it, and macOS will not run it until it is removed: `xattr -d com.apple.quarantine gofast`.
 
+**Linux packages**, from v0.8.1: each release has a `.deb` and an `.rpm` for amd64 and arm64, which install `gofast` in `/usr/bin`:
+
+```
+sudo apt install ./gofast_0.8.1_amd64.deb        # Debian, Ubuntu
+sudo dnf install ./gofast-0.8.1-1.x86_64.rpm     # Fedora, RHEL
+```
+
+They are not in a package repository: a new version is installed the same way.
+
+**Scoop**, on Windows, from v0.8.1:
+
+```
+scoop bucket add aoshei https://github.com/AOShei/scoop-bucket
+scoop install aoshei/gofast
+```
+
 **Python**, from v0.7.2, on Linux, macOS (13 or later) and Windows, x86-64 and arm64, Python 3.10 or later:
 
 ```

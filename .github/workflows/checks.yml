@@ -47,6 +47,18 @@ jobs:
           distribution: goreleaser
           version: v2.20.5
           args: release --snapshot --clean
+      # The Linux packages install and run, and remove cleanly: the .deb
+      # here, the .rpm in Fedora.
+      - name: Linux packages
+        run: |
+          sudo apt-get install -y ./dist/gofast_*_amd64.deb
+          test "$(gofast -version | cut -d' ' -f1)" = gofast
+          sudo apt-get remove -y gofast
+          test ! -e /usr/bin/gofast
+          docker run --rm -v "$PWD/dist:/d:ro" fedora:latest sh -c 'dnf install -y -q /d/gofast-*.x86_64.rpm && gofast -version && dnf remove -y -q gofast && test ! -e /usr/bin/gofast'
+      # The Scoop manifest names both Windows archives.
+      - name: Scoop manifest
+        run: python3 -c "import json; m = json.load(open('dist/scoop/bucket/gofast.json')); assert sorted(m['architecture']) == ['64bit', 'arm64'], m"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'

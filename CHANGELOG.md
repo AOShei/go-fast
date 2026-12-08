@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.1 (2026-12-08)
+
+The command and the libraries as in v0.8.0.
+
+- **Linux packages**: each release has a `.deb` and an `.rpm` for amd64 and arm64 (`sudo apt install ./gofast_0.8.1_amd64.deb`, `sudo dnf install ./gofast-0.8.1-1.x86_64.rpm`), which install `gofast` in `/usr/bin` and its licence, notice and readme in `/usr/share/doc/gofast`. They are in the checksums and the attestation with the archives. Each pull request installs both, runs the command and removes them.
+- **Scoop**, on Windows: `scoop bucket add aoshei https://github.com/AOShei/scoop-bucket`, then `scoop install aoshei/gofast`. The release writes the manifest to the bucket, as it writes the Homebrew cask to the tap.
+
 ## v0.8.0 (2026-12-08)
 
 - **The module moved to `github.com/go-fast-docs/go-fast`**, with the repository, which is now in the go-fast-docs organisation: `go install github.com/go-fast-docs/go-fast/cmd/gofast@latest`. Earlier versions stay available under the old path, `github.com/AOShei/go-fast`, from the Go module proxy. Releases, Homebrew (`brew install AOShei/tap/gofast`), PyPI and npm keep their names.

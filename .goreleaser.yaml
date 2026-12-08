@@ -86,3 +86,43 @@ homebrew_casks:
           if OS.mac?
             run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/gofast"]
           end
+
+# Linux packages, attached to the release: apt install ./gofast_<v>_amd64.deb,
+# dnf install ./gofast-<v>-1.x86_64.rpm. The binary goes to /usr/bin; the
+# licence, notice and readme to /usr/share/doc/gofast.
+nfpms:
+  - id: linux
+    ids: [gofast]
+    package_name: gofast
+    file_name_template: "{{ .ConventionalFileName }}"
+    formats: [deb, rpm]
+    vendor: go-fast-docs
+    homepage: https://github.com/go-fast-docs/go-fast
+    maintainer: "Andrew O’Shei"
+    description: Reads documents of many formats into one model of text, tables and places
+    license: MIT
+    section: utils
+    bindir: /usr/bin
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/gofast/LICENSE
+      - src: NOTICE
+        dst: /usr/share/doc/gofast/NOTICE
+      - src: README.md
+        dst: /usr/share/doc/gofast/README.md
+
+# scoop bucket add aoshei https://github.com/AOShei/scoop-bucket, then
+# scoop install aoshei/gofast, on Windows. Like the tap, the bucket is
+# written with a token that may write its contents and nothing else.
+scoops:
+  - name: gofast
+    ids: [gofast]
+    directory: bucket
+    homepage: https://github.com/go-fast-docs/go-fast
+    description: Reads documents of many formats into one model of text, tables and places
+    license: MIT
+    repository:
+      owner: AOShei
+      name: scoop-bucket
+      branch: main
+      token: "{{ .Env.SCOOP_BUCKET_TOKEN }}"
