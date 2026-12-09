@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **An archive cut by the decode limit says so in core's words**: its `limit.exceeded` is worded by go-fast-core's `DecodeLimitMessage`, as every library's is: "the limit on decoded bytes (Limits.MaxDecodedBytes) was reached; the rest of the archive was not read", where it said "the limit on decoded bytes was reached; ..." without naming the limit. `TestArchiveDecodeLimitMessage`.
+- The README's status line names v0.8.3 on go-fast-core v0.5.0.
+
 ## v0.8.3 (2026-12-08)
 
 The command and the libraries as in v0.8.2.
