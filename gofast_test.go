@@ -476,6 +476,22 @@ func TestDecodeSettled(t *testing.T) {
 	}
 }
 
+// TestArchiveDecodeLimitMessage: an archive whose members pass the decode
+// budget says so in core's words (DecodeLimitMessage), as every library
+// does, and what is left unread.
+func TestArchiveDecodeLimitMessage(t *testing.T) {
+	z := zipOf(t, file{name: "a.txt", body: strings.Repeat("a", 600_000)}, file{name: "b.txt", body: strings.Repeat("b", 600_000)}, file{name: "c.txt", body: "c"})
+	doc, err := (&Extractor{}).Extract(context.Background(), bytes.NewReader(z), int64(len(z)),
+		&gofastcore.Options{Name: "o.zip", Limits: gofastcore.Limits{MaxDecodedBytes: 1 << 20}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := gofastcore.DecodeLimitMessage("the rest of the archive was not read")
+	if len(doc.Warnings) != 1 || doc.Warnings[0].Code != gofastcore.WarnLimitExceeded || doc.Warnings[0].Severity != gofastcore.SeverityError || doc.Warnings[0].Message != want {
+		t.Errorf("warnings %+v, want %q", doc.Warnings, want)
+	}
+}
+
 func TestDetectGeneric(t *testing.T) {
 	docx := zipOf(t, file{name: "[Content_Types].xml", body: "<Types/>"})
 	pdf := []byte("%PDF-1.7\n")

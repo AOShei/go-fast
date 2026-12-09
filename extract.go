@@ -212,7 +212,7 @@ func (e *Extractor) archiveDocument(ctx context.Context, format string, r io.Rea
 	switch {
 	case errors.Is(err, errBudget):
 		doc.Warn(gofastcore.SeverityError, gofastcore.WarnLimitExceeded,
-			"the limit on decoded bytes was reached; the rest of the archive was not read")
+			gofastcore.DecodeLimitMessage("the rest of the archive was not read"))
 	case errors.Is(err, ErrArchive) && len(doc.Children) == 0:
 		return nil, fmt.Errorf("%v: %w", err, gofastcore.ErrMalformed)
 	case errors.Is(err, ErrArchive):
