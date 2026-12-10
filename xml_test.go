@@ -61,6 +61,9 @@ func TestDetectXML(t *testing.T) {
 		// XHTML, SVG and HTML stay with go-fast-html.
 		{"noext", "", []byte(`<?xml version="1.0"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "x"><html xmlns="http://www.w3.org/1999/xhtml"><p>x</p></html>`), xhtml}, // declared XML: go-fast-html's Detect says xhtml
 		{"noext", "", []byte(`<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"><text>x</text></svg>`), html},
+		// go-fast-html v0.16.0 takes an SVG without an XML declaration for markup.
+		{"noext", "", []byte(`<svg xmlns="http://www.w3.org/2000/svg"><text>x</text></svg>`), html},
+		{"a.svg", "", []byte(`<svg xmlns="http://www.w3.org/2000/svg"><text>x</text></svg>`), html},
 		{"noext", "", []byte(`<div xmlns="http://www.w3.org/1999/xhtml"><p>x</p></div>`), html},
 		{"noext", "", []byte(`<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><p>x`), html},
 		{"noext", "", []byte(`<html><body><p>x</p></body></html>`), html},
@@ -212,6 +215,21 @@ func TestFeedChildren(t *testing.T) {
 		}
 		if strings.Contains(doc.Text(), "<b>") || strings.Contains(doc.Text(), "&lt;") {
 			t.Errorf("%q: markup left in the feed's text: %q", c.name, doc.Text())
+		}
+	}
+}
+
+// TestSVGWithoutDeclaration: an SVG image with no XML declaration is read
+// as markup (go-fast-html v0.16.0), named or not: its text, not its tags.
+func TestSVGWithoutDeclaration(t *testing.T) {
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg"><text>hi there</text></svg>`
+	for _, name := range []string{"a.svg", ""} {
+		doc, err := extractNamed(&Extractor{}, name, svg)
+		if err != nil {
+			t.Fatalf("%q: %v", name, err)
+		}
+		if got := strings.TrimSpace(doc.Text()); got != "hi there" {
+			t.Errorf("%q: format %q, text %q", name, doc.Source.Format, got)
 		}
 	}
 }

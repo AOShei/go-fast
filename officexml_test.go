@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	gofastcore "github.com/go-fast-docs/go-fast-core"
+	"github.com/go-fast-docs/go-fast-core/xmlscan"
 )
 
 const (
@@ -96,11 +97,19 @@ func TestDetectOfficeXML(t *testing.T) {
 		{"one with an external DTD", "x.xml", "", workbook(`<?xml version="1.0"?>`, `<!DOCTYPE Workbook SYSTEM "a[1]>.dtd">`), ooxml},
 		{"one in Word 2003", "x.xml", "", []byte(`<?xml version="1.0"?><!DOCTYPE w:wordDocument><w:wordDocument xmlns:w="` + nsWordML + `"/>`), ooxml},
 		{"root tag past 4 KiB", "x.xml", "", []byte(`<?xml version="1.0"?><Workbook` + strings.Repeat(` a="1"`, 1000) + ` xmlns="` + nsSpreadsheetML + `"/>`), ooxml},
+		// go-fast-ooxml v0.15.0 passes over a declaration whatever it
+		// declares, and a second one.
+		{"a declaration with an internal subset", "x.xml", "", workbook(`<?xml version="1.0"?>`, `<!DOCTYPE Workbook [<!ENTITY a "b">]>`), ooxml},
+		{"two declarations", "x.xml", "", workbook(`<?xml version="1.0"?>`, `<!DOCTYPE Workbook><!DOCTYPE Workbook>`), ooxml},
+		{"a subset with a quote in a comment", "x.xml", "", workbook(`<?xml version="1.0"?>`, `<!DOCTYPE Workbook [<!-- it's "open --><?pi '?><!ENTITY a "]>">]>`), ooxml},
+		{"a < in an identifier", "x.xml", "", workbook(`<?xml version="1.0"?>`, `<!DOCTYPE Workbook SYSTEM "a<b>.dtd" [<!ENTITY a "b">]>`), ooxml},
+		{"Flat OPC with a subset", "x", "application/xml", bytes.Replace([]byte(flatOPC), []byte("<pkg:package"), []byte(`<!DOCTYPE pkg:package [<!ENTITY e "x">]><pkg:package`), 1), ooxml},
+		{"a subset in UTF-16", "", "", utf16(`<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE Workbook [<!ENTITY a "b">]><Workbook xmlns="`+nsSpreadsheetML+`"/>`, false, true), ooxml},
 		// Not Office.
 		{"root past 64 KiB", "x.xml", "", workbook(`<?xml version="1.0"?>`, "<!--"+strings.Repeat("x", 70000)+"-->"), xml},
-		{"a declaration with an internal subset", "x.xml", "", workbook(`<?xml version="1.0"?>`, `<!DOCTYPE Workbook [<!ENTITY a "b">]>`), xml},
-		{"two declarations", "x.xml", "", workbook(`<?xml version="1.0"?>`, `<!DOCTYPE Workbook><!DOCTYPE Workbook>`), xml},
 		{"other namespace", "x.xml", "", []byte(`<?xml version="1.0"?><Workbook xmlns="urn:example"/>`), xml},
+		{"a subset, another root", "x.xml", "", []byte(`<?xml version="1.0"?><!DOCTYPE doc [<!ENTITY a "b">]><doc xmlns="urn:example"/>`), xml},
+		{"a subset, root past 64 KiB", "x.xml", "", workbook(`<?xml version="1.0"?>`, `<!DOCTYPE Workbook [<!ENTITY a "`+strings.Repeat("x", 70000)+`">]>`), xml},
 		{"no namespace", "x.xml", "", []byte(`<?xml version="1.0"?><Workbook/>`), xml},
 		{"prefix not bound", "x.xml", "", []byte(`<?xml version="1.0"?><wordDocument xmlns:w="` + nsWordML + `"/>`), xml},
 		{"other local name", "x.xml", "", []byte(`<?xml version="1.0"?><w:document xmlns:w="` + nsWordML + `"/>`), xml},
@@ -112,6 +121,37 @@ func TestDetectOfficeXML(t *testing.T) {
 		got := Detect(c.name, c.mime, bytes.NewReader(c.body), int64(len(c.body)))
 		if got != c.want {
 			t.Errorf("%s: Detect(%q, %q) = %+v, want %+v", c.what, c.name, c.mime, got, c.want)
+		}
+	}
+}
+
+// TestOfficeXMLWithSubset: an Office document saved as XML whose document
+// type declaration has an internal subset is read by go-fast-ooxml
+// (v0.15.0 and later), not refused by it or sent to go-fast-xml: the
+// declaration is passed over, a reference to an entity it declares kept
+// as written, and the document says so with input.repaired.
+func TestOfficeXMLWithSubset(t *testing.T) {
+	for _, c := range []struct {
+		name, body, format, text string
+	}{
+		{"book.xml", strings.Replace(spreadsheetML, "<Workbook", `<!DOCTYPE Workbook [<!ENTITY n "North">]>`+"\n<Workbook", 1), "spreadsheetml", "North"},
+		{"flat.xml", strings.Replace(flatOPC, "<pkg:package", `<!DOCTYPE pkg:package [<!-- it's --><!ENTITY e "x">]>`+"\n<pkg:package", 1), "docx", "Hello from Flat OPC."},
+		{"doc.xml", strings.Replace(strings.Replace(wordML, "<w:wordDocument", `<!DOCTYPE w:wordDocument [<!ENTITY e "x">]>`+"\n<w:wordDocument", 1), "Hello from Word 2003.", "Hello &e; from Word 2003.", 1), "wordml", "Hello &e; from Word 2003."},
+	} {
+		doc, err := extractNamed(&Extractor{}, c.name, c.body)
+		if err != nil {
+			t.Errorf("%s: %v", c.name, err)
+			continue
+		}
+		if doc.Source.Format != c.format || !strings.Contains(doc.Text(), c.text) {
+			t.Errorf("%s: format %q, text %q", c.name, doc.Source.Format, doc.Text())
+		}
+		said := false
+		for _, w := range doc.Warnings {
+			said = said || w.Code == gofastcore.WarnInputRepaired && strings.Contains(w.Message, xmlscan.InternalSubsetMessage(1))
+		}
+		if !said {
+			t.Errorf("%s: no input.repaired for the declaration: %+v", c.name, doc.Warnings)
 		}
 	}
 }
