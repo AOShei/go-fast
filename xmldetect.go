@@ -2,8 +2,11 @@ package gofast
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"strings"
+
+	"github.com/go-fast-docs/go-fast-core/xmlscan"
 )
 
 // isXML reports whether the start of an input is XML for go-fast-xml: it
@@ -32,61 +35,97 @@ func isXML(head []byte) bool {
 	return declared || e.doctype != "" || namespace != ""
 }
 
-// The roots of the Office documents saved as one XML file, which
-// go-fast-ooxml reads: a local name in a namespace.
-var officeRoots = map[[2]string]bool{
-	{"package", "http://schemas.microsoft.com/office/2006/xmlPackage"}:       true, // Flat OPC
-	{"wordDocument", "http://schemas.microsoft.com/office/word/2003/wordml"}: true, // WordprocessingML 2003
-	{"Workbook", "urn:schemas-microsoft-com:office:spreadsheet"}:             true, // SpreadsheetML 2003
-}
+// The namespaces of the roots of the Office documents saved as one XML
+// file, which go-fast-ooxml reads.
+const (
+	officeNSPackage       = "http://schemas.microsoft.com/office/2006/xmlPackage"  // Flat OPC
+	officeNSWordML        = "http://schemas.microsoft.com/office/word/2003/wordml" // WordprocessingML 2003
+	officeNSSpreadsheetML = "urn:schemas-microsoft-com:office:spreadsheet"         // SpreadsheetML 2003
+)
+
+const (
+	spacePackage xmlscan.Space = xmlscan.FirstSpace + iota
+	spaceWordML
+	spaceSpreadsheetML
+)
 
 // officeHead is how far into an input officeXML looks for the root, as
 // far as go-fast-ooxml does.
 const officeHead = 64 << 10
 
+// officeOptions are go-fast-ooxml's options for finding the root.
+var officeOptions = &xmlscan.Options{
+	Spaces: map[string]xmlscan.Space{
+		officeNSPackage:       spacePackage,
+		officeNSWordML:        spaceWordML,
+		officeNSSpreadsheetML: spaceSpreadsheetML,
+	},
+	BufferSize:    4096,
+	MaxTokenBytes: officeHead,
+}
+
+// officeMarkupOptions are officeOptions with Markup.
+var officeMarkupOptions = func() *xmlscan.Options {
+	o := *officeOptions
+	o.Markup = true
+	return &o
+}()
+
 // officeXML reports whether an input is an Office document saved as one
-// XML file: its root element is Flat OPC's pkg:package, Word 2003's
-// w:wordDocument or Excel 2003's Workbook, in their namespaces, with at
-// most one document type declaration before it, which declares nothing
-// (no internal subset), as go-fast-ooxml reads them. The first sniffBytes are looked
-// at, and, when the root is not reached within them, up to officeHead.
-// The markup is read in any encoding that writes ASCII as single bytes
-// (UTF-8, ISO 8859, the Windows code pages, Shift JIS, GBK, EUC-KR,
-// Big5) and in UTF-16, with or without a byte order mark.
+// XML file: its root element, within the first 64 KiB, is Flat OPC's
+// pkg:package, Word 2003's w:wordDocument or Excel 2003's Workbook, in
+// their namespaces. It finds the root as go-fast-ooxml does
+// (internal/xmlroot), with go-fast-core's XML scanner, so that what is
+// sent there is what go-fast-ooxml reads: in any encoding the scanner
+// reads (UTF-8, UTF-16 with or without a byte order mark, ISO 8859, the
+// Windows code pages, Shift JIS, GBK, EUC-KR, Big5), past processing
+// instructions, comments and document type declarations, whatever they
+// declare. A declaration with an internal subset, which the scanner
+// without Markup stops at (xmlscan.ErrDTD), is passed over by a second
+// reading with Markup, as go-fast-ooxml passes it over.
 func officeXML(r io.ReaderAt, size int64) bool {
 	if r == nil || size <= 0 {
 		return false
 	}
-	head := make([]byte, min(size, sniffBytes))
-	n, _ := r.ReadAt(head, 0)
-	ok, more := officeRoot(head[:n])
-	if more && n == len(head) && int64(n) < min(size, officeHead) {
-		head = make([]byte, min(size, officeHead))
-		n, _ = r.ReadAt(head, 0)
-		ok, _ = officeRoot(head[:n])
+	head := io.NewSectionReader(r, 0, min(size, officeHead))
+	var first [512]byte
+	n, _ := head.ReadAt(first[:], 0)
+	if !looksLikeXML(first[:n]) {
+		return false
+	}
+	ok, err := officeRoot(head, officeOptions)
+	if errors.Is(err, xmlscan.ErrDTD) {
+		ok, _ = officeRoot(io.NewSectionReader(r, 0, min(size, officeHead)), officeMarkupOptions)
 	}
 	return ok
 }
 
-// officeRoot says whether head is the start of an Office document saved
-// as XML; more is true when head ends before the root element's tag
-// does, so that more of the input could decide.
-func officeRoot(head []byte) (ok, more bool) {
-	e := firstElement(xmlText(head, true))
-	if e.subset || e.dtds > 1 {
-		// go-fast-ooxml reads a document type declaration only as
-		// go-fast-core's xmlscan accepts one: before the root, the only
-		// one, declaring nothing.
-		return false, false
+// officeRoot reads up to the root element with opts and says whether it
+// is one of the three.
+func officeRoot(head io.Reader, opts *xmlscan.Options) (bool, error) {
+	s := xmlscan.New(head, opts)
+	defer s.Release()
+	for {
+		switch s.Next() {
+		case xmlscan.Start:
+			return s.Is(spacePackage, "package") || s.Is(spaceWordML, "wordDocument") || s.Is(spaceSpreadsheetML, "Workbook"), nil
+		case xmlscan.EOF:
+			return false, s.Err()
+		}
 	}
-	if !e.found || !e.closed {
-		return false, e.cut
+}
+
+// looksLikeXML reports whether the input begins as XML does: with a byte
+// order mark, or "<" in UTF-8 or UTF-16, after white space.
+func looksLikeXML(b []byte) bool {
+	switch {
+	case bytes.HasPrefix(b, []byte{0xEF, 0xBB, 0xBF}), bytes.HasPrefix(b, []byte{0xFF, 0xFE}), bytes.HasPrefix(b, []byte{0xFE, 0xFF}):
+		return true
+	case len(b) >= 2 && (b[0] == '<' && b[1] == 0 || b[0] == 0 && b[1] == '<'):
+		return true
 	}
-	prefix, local, found := strings.Cut(e.name, ":")
-	if !found {
-		prefix, local = "", e.name
-	}
-	return officeRoots[[2]string{local, namespaceOf(e.attrs, prefix)}], false
+	b = bytes.TrimLeft(b, " \t\r\n")
+	return len(b) > 0 && b[0] == '<'
 }
 
 // xmlText turns the start of an XML input into bytes, a character a
@@ -259,35 +298,5 @@ func xmlns(attrs string) string {
 		}
 		v, _, _ := strings.Cut(rest[1:], string(q))
 		return strings.TrimSpace(v) // xmlns="" declares none
-	}
-}
-
-// namespaceOf returns the namespace a start tag's attributes declare for
-// a prefix: the value of xmlns:prefix, or of xmlns when prefix is empty;
-// "" when they declare none.
-func namespaceOf(attrs, prefix string) string {
-	want := "xmlns"
-	if prefix != "" {
-		want += ":" + prefix
-	}
-	for {
-		attrs = strings.TrimLeft(attrs, " \t\r\n")
-		eq := strings.IndexByte(attrs, '=')
-		if eq < 0 {
-			return ""
-		}
-		name := strings.TrimSpace(attrs[:eq])
-		rest := strings.TrimLeft(attrs[eq+1:], " \t\r\n")
-		if rest == "" || rest[0] != '"' && rest[0] != '\'' {
-			return ""
-		}
-		value, after, ok := strings.Cut(rest[1:], rest[:1])
-		if !ok {
-			return ""
-		}
-		if name == want {
-			return value
-		}
-		attrs = after
 	}
 }
