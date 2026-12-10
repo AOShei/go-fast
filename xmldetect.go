@@ -300,33 +300,3 @@ func xmlns(attrs string) string {
 		return strings.TrimSpace(v) // xmlns="" declares none
 	}
 }
-
-// namespaceOf returns the namespace a start tag's attributes declare for
-// a prefix: the value of xmlns:prefix, or of xmlns when prefix is empty;
-// "" when they declare none.
-func namespaceOf(attrs, prefix string) string {
-	want := "xmlns"
-	if prefix != "" {
-		want += ":" + prefix
-	}
-	for {
-		attrs = strings.TrimLeft(attrs, " \t\r\n")
-		eq := strings.IndexByte(attrs, '=')
-		if eq < 0 {
-			return ""
-		}
-		name := strings.TrimSpace(attrs[:eq])
-		rest := strings.TrimLeft(attrs[eq+1:], " \t\r\n")
-		if rest == "" || rest[0] != '"' && rest[0] != '\'' {
-			return ""
-		}
-		value, after, ok := strings.Cut(rest[1:], rest[:1])
-		if !ok {
-			return ""
-		}
-		if name == want {
-			return value
-		}
-		attrs = after
-	}
-}
