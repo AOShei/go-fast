@@ -2,7 +2,7 @@
 
 The front door of the go-fast libraries. It reads a file of any of their formats by sending it to the library that reads it, opens zip, tar and gzip archives, and reads many files in parallel. Everything comes out in the shared document model, `gofastcore.Document` (`github.com/go-fast-docs/go-fast-core`).
 
-**Status: v0.9.0 (2026-12-10), on go-fast-core v0.6.4 (schema 0.4).** It pins go-fast-pdf v0.13.0, go-fast-ooxml v0.15.0, go-fast-msbin v0.13.0, go-fast-odf v0.12.0, go-fast-rtf v0.12.0, go-fast-html v0.16.0, go-fast-email v0.12.0 and go-fast-xml v0.17.0. The changes are in [`CHANGELOG.md`](CHANGELOG.md).
+**Status: v0.9.0 (2026-12-10), on go-fast-core v0.6.4 (schema 0.4).** It pins go-fast-pdf v0.13.0, go-fast-ooxml v0.15.0, go-fast-msbin v0.13.0, go-fast-odf v0.12.0, go-fast-rtf v0.12.0, go-fast-html v0.16.0, go-fast-email v0.12.0 and go-fast-xml v0.17.0. The changes are in [`CHANGELOG.md`](CHANGELOG.md). Changes not yet released are in [`changelog.d`](changelog.d), one file for each.
 
 ```
 gofast -dir out/ ~/documents/            # one JSON file per document, in a tree like the input's
